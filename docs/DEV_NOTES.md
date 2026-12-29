@@ -29,6 +29,35 @@
 
 카탈로그 HTML 335종 vs 품목 마스터 CSV(`Gssem_Solution\DB\16_OsteoFit CMF 품목.csv`) 272종. CSV 구동 렌더링(Phase 2) 전에 정합 필요.
 
-## 6. 카탈로그 원문 오탈자 (그대로 둠)
+## 6. 카탈로그 원문 오탈자 (2026-12-29 수정)
 
-Complation→Completion, Calvanium→Calvarium, Retactor→Retractor, Organizer Bloc→Block. 제품 담당 확인 후 일괄 수정.
+Complation→Compression, Calvanium→Calvarium, Retactor→Retractor. 근거는 `카탈로그_기준표_대조_261228` 엑셀의 "카탈로그 고칠 것"이다(이전 노트의 Completion은 틀림). 이미지 키 `222-1038_Cheek_Retactor`는 원본 파일 이름이라 그대로 둔다.
+
+## 7. 품번·품명 정정 (2026-12-29)
+
+근거: `카탈로그_기준표_대조_261228` 엑셀, `상품구성표_카탈로그섹션_261229.xlsx`의 CFS 전사. 템플릿에 직접 고쳤으므로 `tools/make_template.py`를 다시 돌리면 사라진다. 회귀 방지: `tests/test_part_numbers.py`.
+
+반영 완료 (사용자 승인):
+
+| 이전 | 현재 | 근거 |
+|---|---|---|
+| 160-2013 (Mid L-type Left 4 Hole 13mm) | 160-0213 | CFS 11쪽과 사진 키 |
+| 200-1008 (1.0t) | 210-1008 | CFS에 둘 다 있음. 1.0t 3D는 210-1008 |
+| 200-0010 (1.0t) | 210-0010 | CFS에 둘 다 있음. 1.0t 3D는 210-0010 |
+| 160-3050 medium / 160-3060 small | small / medium | 3D 크기 13.7×8.7 / 17.6×10.6 |
+
+결정 대기:
+
+- 206-1010 (0.6t 10 Hole)이 206-0010과 같은 제품인지. CFS와 사진 키는 206-0010.
+- "335 Part numbers"(2곳)와 제품군별 수: 335는 항목 수, 고유 품번은 322.
+
+## 8. 3D 렌더로 교체 (2026-12-29)
+
+페이지의 제품 그림, 배너, 첫 화면, 두개골, 포장이 모두 3D 렌더다. 사진(`img/products`, `img/banners`)은 저장소에 남아 있지만 페이지와 `dist/`에는 쓰이지 않는다. 그래서 1~4번(대체 사진, legacy 사진, 반전 사진, 배너 라이선스)은 화면에 더는 영향이 없다. `release.py --public`의 라이선스 검사는 사진 기준이라 아직 중단된다.
+
+- 데이터: `catalog/static/img/renders.json`. `parts`는 품번별 방향 목록이고 첫 번째가 사선(Angle), `sets`는 세트·두개골·포장·배너.
+- 마크업: 카드·표 줄·확대 버튼의 `data-r`이 렌더 품번이다. 222-1038은 부품 4개라 `222-1038|cannula`처럼 나눈다. 새 구역은 `_sections.html`, 앵커 치수도는 `_macros.html`의 `dimension()`.
+- 앵커 치수도의 숫자는 기존 카탈로그 값 그대로다(3D에서 잰 값이 아니다).
+- 단일 파일판은 9 MB 제한 때문에 품번마다 사선 그림 한 장(최대 400 px)만 담는다.
+- 두개골 그림: BodyParts3D, CC BY 4.0 출처 표시를 지우면 안 된다.
+- 회귀 방지: `tests/test_renders.py`.

@@ -29,6 +29,19 @@ def manifest() -> dict:
     return current_app.extensions["manifest"]
 
 
+def load_renders(path: Path) -> dict:
+    """{"parts": {part: [view, ...]}, "sets": {key: image}} written by tools/import_renders.py."""
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def renders() -> dict:
+    return current_app.extensions["renders"]
+
+
+def view(part: str, label: str) -> dict:
+    return next(v for v in renders()["parts"][part] if v["l"] == label)
+
+
 def static_hash(rel: str) -> str:
     """Short content hash of a file under the static folder (for ?v= busting)."""
     p = Path(current_app.static_folder) / rel

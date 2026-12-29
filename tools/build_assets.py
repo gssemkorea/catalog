@@ -248,13 +248,21 @@ class Builder:
                 entry[var + "w"] = frag["w"]
             self.manifest["products"][key] = entry
 
-    def _photo_source(self, name: str, cfg: dict) -> Path | None:
+    @staticmethod
+    def _photo_path(name: str, cfg: dict) -> Path:
         src = cfg.get("src", "legacy")
         if src == "legacy":
             sub = "banners" if (name == "hero" or name.startswith("band_")) else "images"
-            p = config.LEGACY / sub / f"{name}.webp"
-        else:
-            p = config.ROOT / src
+            return config.LEGACY / sub / f"{name}.webp"
+        return config.ROOT / src
+
+    def missing_banners(self) -> list[str]:
+        paths = {name: self._photo_path(name, cfg) for name, cfg in self.banners_cfg.items()}
+        return [f"{name} <- {p}" for name, p in paths.items() if not p.exists()]
+
+    def _photo_source(self, name: str, cfg: dict) -> Path | None:
+        src = cfg.get("src", "legacy")
+        p = self._photo_path(name, cfg)
         if not p.exists():
             self.report.warnings.append(f"{name}: source not found {p}")
             return None
@@ -352,7 +360,9 @@ class Builder:
     def write(self, partial: bool = False) -> None:
         self.manifest["built"] = time.strftime("%Y-%m-%dT%H:%M:%S")
         self.manifest["counts"] = {k: len(v) for k, v in self.manifest.items() if isinstance(v, dict)}
-        self.manifest["license_unverified"] = len(self.report.license_unverified)
+        # counted from the manifest, not the report: a partial build does not visit the banners
+        self.manifest["license_unverified"] = sum(
+            e.get("license") == "unverified" for sec in ("banners", "images") for e in self.manifest[sec].values())
         config.MANIFEST.write_text(json.dumps(self.manifest, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
         config.MISSING.write_text("\n".join(self.report.missing) + ("\n" if self.report.missing else ""), encoding="utf-8")
         r = self.report
@@ -388,6 +398,14 @@ def main(argv=None) -> int:
             print(f"{k}: {v}")
         print("missing:", b.report.missing or "none")
         return 1 if b.report.missing else 0
+
+    # Stop before anything is written: a build with missing sources would prune the published images.
+    absent = b.report.missing if args.only in (None, "products") else []
+    absent = absent + (b.missing_banners() if args.only in (None, "banners") else [])
+    if absent:
+        print(f"ABORT: {len(absent)} source(s) missing; nothing was changed. PRODUCT_SRC = {config.PRODUCT_SRC}")
+        print("\n".join(f"  {k}" for k in absent))
+        return 1
 
     if args.only:
         # partial build: keep other sections from the existing manifest

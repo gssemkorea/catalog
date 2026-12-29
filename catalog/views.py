@@ -2,24 +2,17 @@ from __future__ import annotations
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
-from .assets import asset, manifest
+from .assets import asset, manifest, renders
 
 bp = Blueprint("catalog", __name__)
 
 
 def cat_payload() -> dict:
-    """The small key -> URL map the page script needs for the zoom modal."""
-    p = {}
-    for key, e in manifest().get("products", {}).items():
-        p[key] = {
-            "m": asset(e["m"]),
-            "mw": e.get("mw"),
-            "f": asset(e["f"]),
-            "fw": e.get("fw"),
-            "w": e["w"],
-            "h": e["h"],
-        }
-    return {"p": p}
+    """What the page script needs: r = part -> views, s = set render -> large image."""
+    r = {part: [{"l": v["l"], "c": asset(v["c"]), "f": asset(v["f"]), "w": v["w"], "h": v["h"]} for v in views]
+         for part, views in renders()["parts"].items()}
+    s = {key: {"f": asset(e["l"]), "w": e["w"], "h": e["h"]} for key, e in renders()["sets"].items()}
+    return {"r": r, "s": s}
 
 
 @bp.get("/")

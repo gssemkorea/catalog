@@ -13,11 +13,13 @@ def test_index_renders(client, manifest, template_keys):
     assert "{{" not in html and "{%" not in html
     # every pic() call produced an <img> (no key fell back to "no photo")
     pic_calls = TEMPLATE.count("{{ pic(")
-    imgs = len(re.findall(r'<img class="(?:|hero-pic|dim)" src="/static/img/products/', html))
-    assert imgs == pic_calls, (imgs, pic_calls)
+    imgs = len(re.findall(r'<img class="(?:hero-pic )?rr" data-part="[^"]+" src="/static/img/render/', html))
+    shortcuts = html[html.index('<nav class="pidx"'):].split("</nav>")[0].count("<img")
+    assert imgs == pic_calls + shortcuts, (imgs, pic_calls, shortcuts)
     assert html.count('loading="lazy"') >= pic_calls
     # no empty alt on product images
-    assert not re.search(r'<img class="(?:|hero-pic|dim)"[^>]*alt=""', html)
+    cards = re.sub(r'<nav class="pidx".*?</nav>', "", html, flags=re.S)  # shortcut pictures sit next to their label
+    assert not re.search(r'<img class="(?:hero-pic )?rr" data-part=[^>]*alt=""', cards)
     # structure
     assert html.index("<title>") < html.index("</head>")
     assert '<meta charset="utf-8">' in html

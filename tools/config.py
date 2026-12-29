@@ -7,10 +7,11 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+WORKSPACE = ROOT.parent  # company_db sits next to the catalog folder, whatever the drive
 
 # --- read-only sources -------------------------------------------------------
-PRODUCT_SRC = Path(r"C:\workspace\company_db\Product_img\final_product_img")
-LOGO_SRC = Path(r"C:\workspace\company_db\Product_img\logo\GSSEM SOLUTION 로고.png")  # stacked lockup used by the original catalogue
+PRODUCT_SRC = WORKSPACE / "company_db" / "Product_img" / "final_product_img"
+LOGO_SRC = WORKSPACE / "company_db" / "Product_img" / "logo" / "GSSEM SOLUTION 로고.png"  # stacked lockup used by the original catalogue
 IMAGE_ASSETS = ROOT / "image_assets"
 
 # --- catalog-owned build inputs ---------------------------------------------
@@ -24,6 +25,7 @@ REQUIRED_KEYS = ASSETS_SRC / "required_keys.txt"
 STATIC = ROOT / "catalog" / "static"
 OUT = STATIC / "img"
 MANIFEST = OUT / "manifest.json"
+RENDERS = OUT / "renders.json"  # written by tools/import_renders.py
 CACHE = OUT / ".build_cache.json"
 REPORT = OUT / "build_report.txt"
 MISSING = OUT / "missing.txt"

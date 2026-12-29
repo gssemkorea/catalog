@@ -1,0 +1,63 @@
+{% from "_macros.html" import set_img %}
+{# Product-line shortcuts right under the hero: (section id, title, part shown, line below). #}
+{% macro product_index() -%}
+<nav class="pidx" aria-label="Product lines"><div class="wrap">
+  {% for id, title, part, line in [
+    ('micro', 'Micro Plates', '120-1060', 'Ø 1.2 / 1.5 mm · 35 items'),
+    ('mid', 'Mid Plates', '160-1003', 'Ø 1.6 / 1.9 mm · 74 items'),
+    ('mini', 'Mini Plates', '200-3006', 'Ø 2.0 / 2.3 mm · 117 items'),
+    ('maxi', 'Maxi Plates', '240-1050', 'Ø 2.4 / 2.7 mm · 24 items'),
+    ('anchor', 'Anchor System', '160-GS2-08', '60 items'),
+    ('instruments', 'Instruments', '222-1030', '25 items'),
+  ] %}
+  {% set v = renders().parts[part][0] %}
+  <a href="#{{ id }}"><img class="rr" data-part="{{ part }}" src="{{ asset(v.c) }}" width="{{ v.w }}" height="{{ v.h }}" alt=""><b>{{ title }}</b><i>{{ line }}</i></a>
+  {% endfor %}
+</div></nav>
+{%- endmacro %}
+
+{# items: (render key, tile size, title, line below, text in the enlarged view) #}
+{% macro gallery(id, heading, lead, items, note='') -%}
+<section class="sets" id="{{ id }}"><div class="wrap">
+  <div class="sets-h"><h2>{{ heading }}</h2><p>{{ lead }}</p></div>
+  <div class="sets-g">
+  {% for key, size, title, line, sub in items %}
+    <button type="button" class="set{{ ' ' ~ size if size }}" data-set="{{ key }}" data-title="{{ title }}" data-sub="{{ sub }}">{{ set_img(key, title, '(max-width:760px) 92vw, ' ~ ('64vw' if 'big' in size else '32vw')) }}<span class="set-t"><b>{{ title }}</b><i>{{ line }}</i></span></button>
+  {% endfor %}
+  </div>
+  {% if note %}
+  <p class="note">{{ note }}</p>
+  {% endif %}
+</div></section>
+{%- endmacro %}
+
+{% macro on_the_skull() -%}
+{{ gallery('placement', 'On the skull', 'Where each family of plates works.', [
+    ('sk_right', 'tall', 'Cranium and Orbit', 'Plates and burr hole cover on the right side', 'Plates and burr hole cover on the right side'),
+    ('sk_frost', 'tall', 'Full Placement', 'Front view on a translucent skull', 'Front view on a translucent skull'),
+    ('sk_mid', 'tall full', 'Midface', 'Nasal, infraorbital and zygomatic plates', 'Nasal, infraorbital and zygomatic plates'),
+    ('sk_mesh', 'tall full', 'Cranial Mesh', 'Mesh fixed with screws at the edges', 'Mesh fixed with screws at the edges'),
+  ], 'Illustration only. Plate positions are not surgical guidance. Skull model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Modified.') }}
+{%- endmacro %}
+
+{% macro complete_sets() -%}
+{{ gallery('sets', 'Complete sets', 'Everything the procedure needs, organized in one place.', [
+    ('laid', 'big', 'CMF Complete Set, Laid Out', '222-2010', '222-2010 · Sterilization case, Mid and Mini plate trays, screw disks and instruments'),
+    ('covered', '', 'Organizer Blocks in the Case', '222-1216 · 222-2001', '222-1216 · 222-2001 · Mid and Mini trays seated in the sterilization case, lids on'),
+    ('inst', '', 'Instrument Layer', '222-2010', '222-2010 · Cutter, pliers, forceps, scissors, handles and shafts'),
+    ('anchor', '', 'Anchor System Case', '222-0001', '222-0001 · Anchor screws and driver shafts'),
+    ('oas', '', 'O.A.S. Kit', '222-0005', '222-0005 · Anchor plates, screws, drill and handle'),
+  ], '') }}
+{%- endmacro %}
+
+{% macro packaging() -%}
+{{ gallery('packaging', 'Packaging', 'Instruments, plates and screws in individual packs.', [
+    ('withskull', 'big', 'Complete Range', 'Set, instruments, plates and screws in individual packs', 'Set, instruments, plates and screws in individual packs'),
+    ('pouch', 'half', 'Hand Instruments', '222-1030 · 1033 · 1034 · 1035 · 1036 · 1037', '222-1030 · 1033 · 1034 · 1035 · 1036 · 1037 · Each instrument in its own pouch'),
+    ('traypouch', 'half', 'Set Opened Out', '222-2010', '222-2010 · Case, plate trays and packed items'),
+    ('fan', 'half', 'Plates and Screws', 'One piece per pack', 'One piece per pack'),
+    ('shaft', 'half', 'Handle, Shafts and Drills', 'Sealed packs by part number', 'Sealed packs by part number'),
+    ('fans', 'big', 'Handles, Shafts and Drills, Two Pack Styles', 'Standard packs and instrument pouches', 'Standard packs and instrument pouches'),
+  ], 'Packaging design is a concept and may change.') }}
+{%- endmacro %}
+

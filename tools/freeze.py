@@ -2,8 +2,8 @@
 
     python tools/freeze.py [--out dist]
 
-Produces <out>/index.html and <out>/static/... (only the files the page references
-plus every product variant so the zoom modal works offline).
+Produces <out>/index.html and <out>/static/... with only the files the pages reference;
+window.CAT lists every view, so the zoom modal works offline.
 """
 from __future__ import annotations
 
@@ -37,17 +37,13 @@ def freeze(out: Path) -> tuple[Path, int]:
             (out / name).write_text(html, encoding="utf-8", newline="\n")
             refs |= set(STATIC_REF.findall(html))
 
-    man = app.extensions["manifest"]
-    for e in man.get("products", {}).values():
-        for v in ("t", "m", "f"):
-            refs.add(e[v])
     src_root = Path(app.static_folder)
+    absent = [rel for rel in sorted(refs) if not (src_root / rel).exists()]
+    if absent:
+        raise SystemExit("ABORT: missing static file(s):\n" + "\n".join(f"  {rel}" for rel in absent))
     n = 0
     for rel in sorted(refs):
         s = src_root / rel
-        if not s.exists():
-            print("WARN missing static file:", rel)
-            continue
         d = out / "static" / rel
         d.parent.mkdir(parents=True, exist_ok=True)
         if not d.exists() or d.stat().st_size != s.stat().st_size or d.stat().st_mtime_ns < s.stat().st_mtime_ns:

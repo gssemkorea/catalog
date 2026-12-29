@@ -7,10 +7,10 @@ def test_required_keys_all_in_manifest(manifest):
     assert not missing, f"keys without a product entry: {sorted(missing)}"
 
 
-def test_template_keys_resolve(manifest, template_keys):
+def test_template_keys_resolve(renders, template_keys):
     pic_keys, data_keys = template_keys
-    assert pic_keys == data_keys, "pic() calls and data-img attributes diverged"
-    assert pic_keys <= set(manifest["products"])
+    assert pic_keys == data_keys, "pic() calls and data-r attributes diverged"
+    assert pic_keys <= set(renders["parts"])
 
 
 def test_every_variant_file_exists(manifest):

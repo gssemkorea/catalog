@@ -5,13 +5,15 @@
 ```
 catalog/        Flask 패키지 (templates, static/css, static/js, static/img = 빌드 산출물)
 assets_src/     빌드 입력: legacy/(구 HTML에서 추출), banners.json, overrides.json, required_keys.txt
-tools/          build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
+tools/          import_renders.py, build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
 tests/          pytest
 ref/            2025-10-15 구 카탈로그 2종 (보관)
 dist/           내보내기 결과 (git 제외)
 ```
 
-원본 제품 사진은 `C:\workspace\company_db\Product_img\final_product_img` (읽기 전용). 빌드는 이를 읽어 `catalog/static/img/products/`에 400/800/full webp를 만든다.
+화면의 그림은 모두 3D 렌더다. `tools/import_renders.py`가 시안 폴더(`..\catalog_시안_261229`)의 완성 렌더를 `catalog/static/img/render/`, `set/`에 해시 이름으로 복사하고 `renders.json`을 쓴다. 자세한 내용은 `docs/DEV_NOTES.md` 8번.
+
+아래 제품 사진 파이프라인은 로고와 이전 사진 보관용으로만 남아 있다. 원본 제품 사진은 이 저장소와 같은 상위 폴더의 `company_db\Product_img\final_product_img` (읽기 전용). 빌드는 이를 읽어 `catalog/static/img/products/`에 400/800/full webp를 만든다.
 
 ## 실행
 
@@ -19,6 +21,7 @@ dist/           내보내기 결과 (git 제외)
 python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
 $env:PYTHONUTF8=1
 
+python tools/import_renders.py          # 3D 렌더 복사 + renders.json (렌더가 바뀌었을 때만)
 python tools/build_assets.py            # 이미지 파생 + manifest.json (증분)
 flask --app catalog run --debug         # http://127.0.0.1:5000/
 pytest
@@ -27,7 +30,7 @@ python tools/inline.py                  # dist/Osteo-Fit_CMF_Catalog.html (단�
 python tools/release.py [--public]      # build → pytest → freeze → inline
 ```
 
-`tools/extract_legacy.py`와 `tools/make_template.py`는 구 HTML에서 1회 변환할 때만 필요하다. 마크업을 바꾸려면 `catalog/templates/catalog.html`을 직접 편집한다.
+`tools/extract_legacy.py`와 `tools/make_template.py`는 구 HTML에서 1회 변환할 때만 쓴 도구다(`make_template.py`는 지금 실행하면 중단된다). 마크업을 바꾸려면 `catalog/templates/catalog.html`을 직접 편집한다.
 
 ## 배포 (GitHub Pages, catalog.gssem.kr)
 
@@ -40,7 +43,7 @@ https://catalog.gssem.kr/Osteo-Fit_CMF_Catalog.html 로 받을 수 있다.
 Custom domain = `catalog.gssem.kr` (Enforce HTTPS 체크).
 DNS: `catalog.gssem.kr` → CNAME `gssemkorea.github.io`.
 
-새 제품 사진 반영 순서: company_db에 PNG 추가 → `python tools/build_assets.py` →
+새 렌더 반영 순서: 시안 폴더에서 렌더 갱신 → `python tools/import_renders.py` →
 `pytest` → commit(`catalog/static/img` 포함) → push.
 
 ## 3D 샘플 페이지 (`/3d`)

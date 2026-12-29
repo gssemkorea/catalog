@@ -51,6 +51,10 @@ CONTENT_FIXES = [
 ]
 
 
+# Misspellings in the 2025 source HTML. "_" guards image keys (222-1038_Cheek_Retactor is a file name).
+SPELLING = {"Complation": "Compression", "Calvanium": "Calvarium", "Retactor": "Retractor"}
+
+
 # --------------------------------------------------------------------------- HTML
 def build_body(html: str) -> str:
     body = html[html.index('<div class="top">'): html.index("</footer>") + len("</footer>")]
@@ -154,6 +158,9 @@ def build_body(html: str) -> str:
     # content fixes applied after the mechanical transform (photos that arrived later)
     for old, new in CONTENT_FIXES:
         body = rep(body, old, new)
+    for old, new in SPELLING.items():
+        body = re.sub(f"(?<!_){old}", new, body)
+        body = re.sub(f"(?<!_){old.lower()}", new.lower(), body)
 
     assert not re.search(DATA, body), "base64 remains in body"
     return body
@@ -276,6 +283,9 @@ def build_css(html: str) -> str:
 
 
 def main() -> None:
+    if "renders().sets" in (TEMPLATES / "_macros.html").read_text(encoding="utf-8"):
+        raise SystemExit("ABORT: the templates were moved to 3D renders on 2026-12-29 and are edited by hand now; "
+                         "this one-time converter would overwrite them (docs/DEV_NOTES.md section 8).")
     src = Path(sys.argv[1]) if len(sys.argv) > 1 else config.ROOT / "ref" / "2025-10-15_catalog_monochrome.html"
     html = src.read_text(encoding="utf-8")
     body = build_body(html)
