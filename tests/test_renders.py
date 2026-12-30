@@ -140,3 +140,11 @@ def test_every_band_has_its_own_render_background(html, renders):
     assert len(bands) == len(keys)
     for band, key in zip(bands, keys):
         assert 'class="band-bg"' in band and renders["sets"][key]["l"] in band, key
+
+
+def test_first_screen_shows_the_opened_set_and_it_is_not_repeated(html, renders):
+    first = re.search(r'<section class="hero">(.*?)</section>', html, re.S)[1]
+    new, old = renders["sets"]["traypouch"]["l"], renders["sets"]["hero"]["l"]
+    body = html.replace(re.search(r"<script>window\.CAT=.*?</script>", html, re.S)[0], "")
+    assert new in first and old not in first
+    assert body.count(new) == 1 and old in body.split('id="packaging"')[1]
