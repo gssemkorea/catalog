@@ -40,19 +40,24 @@
       behind=[].slice.call(document.querySelectorAll('.top, main, footer'));
   function setBehind(on){behind.forEach(function(el){el.inert=on})}
   function show(v){mi.width=v.w; mi.height=v.h; mi.src=v.f||v.c}
-  function openM(title,sub,views,svg){
+  function openM(title,sub,views,svg){   /* svg: a dimension drawing, shown before the views */
     document.getElementById('mt').textContent=title; document.getElementById('ms').textContent=sub;
     mi.alt=(title+' '+sub).trim(); mv.textContent=''; mi.hidden=!!svg;
-    if(svg){svg=svg.cloneNode(true); svg.classList.add('big'); mi.before(svg)}
-    else{
-      show(views[0]);
-      if(views.length>1)views.forEach(function(v,i){
-        var b=document.createElement('button'),im=document.createElement('img');
-        b.type='button'; b.setAttribute('aria-pressed',i===0); im.src=v.c; im.alt=''; im.className='rr'; b.append(im,v.l);
-        b.onclick=function(){show(v);[].forEach.call(mv.children,function(x){x.setAttribute('aria-pressed',x===b)})};
-        mv.append(b);
-      });
-    }
+    var first=views[0].l==='Closed'&&views[1]?1:0;   /* the enlarged view starts with the lid open */
+    if(svg){
+      svg=svg.cloneNode(true); svg.classList.add('big'); mi.before(svg);
+      views=[{l:'Dimensions',c:(views.filter(function(x){return x.l==='Front'})[0]||views[0]).c,svg:true}].concat(views);
+    }else show(views[first]);
+    if(views.length>1)views.forEach(function(v,i){
+      var b=document.createElement('button'),im=document.createElement('img');
+      b.type='button'; b.setAttribute('aria-pressed',i===first); im.src=v.c; im.alt=''; im.className='rr'; b.append(im,v.l);
+      b.onclick=function(){
+        if(svg)svg.toggleAttribute('hidden',!v.svg);
+        mi.hidden=!!v.svg; if(!v.svg)show(v);
+        [].forEach.call(mv.children,function(x){x.setAttribute('aria-pressed',x===b)});
+      };
+      mv.append(b);
+    });
     last=document.activeElement; modal.classList.add('open'); setBehind(true); mx.focus();
   }
   function closeM(){
@@ -72,21 +77,44 @@
   }
   document.addEventListener('click',function(e){
     if(modal.classList.contains('open')){ if(e.target===modal||e.target.id==='mx') closeM(); return; }
-    var d=e.target.closest('.dimz'); if(d){openM(d.dataset.title,d.dataset.sub||'',null,d.querySelector('.dimv')); return;}
+    var d=e.target.closest('.dimz'); if(d){openM(d.dataset.title,d.dataset.sub||'',R[d.dataset.title],d.querySelector('.dimv:not([hidden])')); return;}
     var s=e.target.closest('.set');
     if(s){var i=S[s.dataset.set]; openM(s.dataset.title,s.dataset.sub,[{f:i.f||s.querySelector('img').src,w:i.w,h:i.h}]); return;}
-    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r]'); if(p) openPart(p);
+    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r]');
+    if(p&&p.closest('.dimg')&&pickAnchor(p,true))return;
+    if(p) openPart(p);
   });
   document.addEventListener('keydown',function(e){
     if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('tr[data-r]')){e.preventDefault(); e.target.click()}
   });
-  /* hovering a card shows its front view */
+  /* hovering a card shows its front view; a closed case or tray shows its open view */
   document.querySelectorAll('.card[data-r] .pic').forEach(function(b){
     b.addEventListener('mouseenter',function(){
       if(b.querySelector('.alt'))return;
-      var v=(R[b.closest('.card').dataset.r]||[]).filter(function(x){return x.l==='Front'})[0]; if(!v)return;
+      var vs=R[b.closest('.card').dataset.r]||[], want=vs[0]&&vs[0].l==='Closed'?'Open':'Front',
+          v=vs.filter(function(x){return x.l===want})[0]; if(!v)return;
       var i=new Image(); i.className='rr alt'; i.alt=''; i.onload=function(){b.classList.add('two')}; i.src=v.c; b.append(i);
     });
+  });
+  /* anchor screws: one drawing per type; hovering a row previews that model, a click keeps it */
+  function pickAnchor(row,keep){
+    var z=row.closest('.dimg').querySelector('.dimz'); if(!z||!z.offsetParent)return false;   /* hidden while searching */
+    z.querySelectorAll('.dimv').forEach(function(g){
+      var on=g.dataset.dim===row.dataset.r, im=g.querySelector('image');
+      if(on&&im.dataset.href){im.setAttribute('href',im.dataset.href); delete im.dataset.href}
+      g.toggleAttribute('hidden',!on);
+    });
+    z.dataset.title=row.dataset.r; z.dataset.sub=row.cells[0].textContent;
+    if(keep){
+      row.parentNode.querySelectorAll('tr').forEach(function(x){x.setAttribute('aria-pressed',x===row)});
+      z.scrollIntoView({block:'nearest'});
+    }
+    return true;
+  }
+  document.querySelectorAll('.dimg .dimz').forEach(function(z){
+    var t=z.closest('.dimg').querySelector('.parts');
+    t.addEventListener('mouseover',function(e){var r=e.target.closest('tr[data-r]'); if(r)pickAnchor(r)});
+    t.addEventListener('mouseleave',function(){pickAnchor(t.querySelector('[aria-pressed=true]'))});
   });
   /* hovering a screw table row shows that part in the picture beside it */
   document.querySelectorAll('.group.series').forEach(function(g){

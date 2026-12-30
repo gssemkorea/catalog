@@ -10,6 +10,7 @@ from pathlib import Path
 from flask import Flask
 
 from . import assets, views
+from .anchor import anchor_figures
 
 PKG = Path(__file__).resolve().parent
 
@@ -32,7 +33,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.config["MANIFEST_PATH"] = Path(app.config["MANIFEST_PATH"])
     app.extensions["manifest"] = assets.load_manifest(app.config["MANIFEST_PATH"])
     app.extensions["renders"] = assets.load_renders(Path(app.config["RENDERS_PATH"]))
-    app.jinja_env.globals.update(asset=assets.asset, manifest=assets.manifest, renders=assets.renders, view=assets.view)
+    app.jinja_env.globals.update(asset=assets.asset, manifest=assets.manifest, renders=assets.renders, anchor_figures=anchor_figures)
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
 

@@ -27,9 +27,9 @@ def test_every_item_points_at_its_own_render(renders):
         assert r in renders["parts"] and r.split("|")[0] == p, tag
 
 
-def test_render_files_exist_and_first_view_is_the_angle_shot(renders):
+def test_render_files_exist_and_first_view_is_the_card_picture(renders):
     for part, views in renders["parts"].items():
-        assert views[0]["l"] == "Angle", part
+        assert views[0]["l"] in ("Angle", "Closed", "Front"), part
         for v in views:
             for k, w in (("c", "cw"), ("f", "fw")):
                 f = config.STATIC / v[k]
@@ -38,6 +38,14 @@ def test_render_files_exist_and_first_view_is_the_angle_shot(renders):
                     assert im.width == v[w] and "A" in im.getbands(), (part, v[k])
     for key, s in renders["sets"].items():
         assert (config.STATIC / s["s"]).exists() and (config.STATIC / s["l"]).exists(), key
+
+
+def test_lidded_parts_open_on_hover_without_a_jump(renders):
+    """Closed is the card picture, Open replaces it on hover: both must have the same frame."""
+    for part in ("222-1216", "222-2001", "222-2010"):
+        closed, opened = renders["parts"][part][:2]
+        assert (closed["l"], opened["l"]) == ("Closed", "Open"), part
+        assert (closed["w"], closed["h"], closed["cw"]) == (opened["w"], opened["h"], opened["cw"]), part
 
 
 def test_no_orphan_render_files(renders):
@@ -60,14 +68,39 @@ def test_sections_are_in_the_approved_order(html):
         assert f'id="{target}"' in html, target
 
 
-def test_anchor_dimension_figures_keep_the_catalog_values(html):
-    figs = re.findall(r'<svg [^>]*class="dimv".*?</svg>', html, re.S)
-    assert len(figs) == 4
-    want = [("2.4", "1.7", "Ø 1.2 / 1.6"), ("2.7", "2.52", "Ø 1.4 / 1.6 / 2.0"), ("2.7", "2.6", "Ø 1.4 / 1.6"),
-            ("2.5", "2.2", "a Ø1.9·b Ø1.6 / a Ø2.2·b Ø1.8")]
-    for fig, values in zip(figs, want):
-        texts = re.findall(r"<text[^>]*>([^<]*)</text>", fig)
-        assert set(values) <= set(texts), (values, texts)
+ANCHOR_HEADS = {"GS1": ("2.4", "1.7"), "GS2": ("2.7", "2.52"), "GS3": ("2.7", "2.6"), "GS4": ("2.5", "2.2")}
+
+
+def anchor_groups(html):
+    sec = re.search(r'<section class="[^"]*" id="anchor".*?</section>', html, re.S)[0]
+    return [g for g in sec.split('<div class="group ')[1:] if "-GS" in g]
+
+
+def test_each_anchor_type_has_one_picture_with_a_drawing_for_every_model(html):
+    groups = anchor_groups(html)
+    assert len(groups) == 4
+    for g in groups:
+        assert g.count('class="zoom') == 1 and "hero-pic" not in g
+        rows = re.findall(r'<tr class="item has-r"[^>]*data-r="([^"]+)"', g)
+        assert rows and re.findall(r'<svg [^>]*data-dim="([^"]+)"', g) == rows
+        shown = [m[1] for m in re.finditer(r'<svg ([^>]*)data-dim="([^"]+)"([^>]*)>', g) if "hidden" not in m[1] + m[3]]
+        assert len(shown) == 1
+
+
+def test_anchor_drawings_carry_the_catalog_values_of_their_own_model(html, renders):
+    n = 0
+    for g in anchor_groups(html):
+        desc = dict(re.findall(r'<tr class="item has-r"[^>]*data-r="([^"]+)"[^>]*><td>([^<]+)</td>', g))
+        for part, svg in re.findall(r'<svg [^>]*data-dim="([^"]+)"[^>]*>(.*?)</svg>', g, re.S):
+            texts = re.findall(r"<text[^>]*>([^<]*)</text>", svg)
+            *dia, length = re.findall(r"([\d.]+)mm", desc[part])
+            want = {*ANCHOR_HEADS[part[4:7]], length, part,
+                    f"Ø {float(dia[0])}" if len(dia) == 1 else f"a Ø {dia[0]} · b Ø {dia[1]}"}
+            assert want <= set(texts), (part, want, texts)
+            side = next(v for v in renders["parts"][part] if v["l"] == "Front")   # the flute shows here
+            assert side["f"] in svg, part
+            n += 1
+    assert n == 31
 
 
 def test_system_figures_use_the_render_layout(html):

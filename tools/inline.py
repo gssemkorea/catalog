@@ -84,7 +84,7 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     html = re.sub(r'<span class="nv"[^>]*>[^<]*</span>', "", html)  # only one view per part here
 
     # dimension drawings: the render inside each <svg>
-    html = re.sub(r'(<image href=")(static/[^"]+)"',
+    html = re.sub(r'(<image (?:data-)?href=")(static/[^"]+)"',
                   lambda m: m.group(1) + product_uri(root / m.group(2), width, quality)[0] + '"', html)
 
     if theme:
