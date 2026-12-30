@@ -30,7 +30,8 @@ PIECES = {"222-1038|1캐뉼라": "222-1038|cannula", "222-1038|2드릴가이드"
 SETS = ["hero", "explode", "covered", "case", "disk", "laid", "inst", "anchor", "oas",
         "sk_main", "sk_right", "sk_frost", "sk_mid", "sk_mesh",
         "withskull", "pouch", "traypouch", "fan", "shaft", "fans",
-        "b_micro", "b_mid", "b_mini", "b_maxi", "b_anchor", "b_inst"]
+        "b_micro", "b_mid", "b_mini", "b_maxi", "b_anchor", "b_inst",
+        "bg_micro", "bg_mid", "bg_mini", "bg_maxi", "bg_anchor", "bg_inst"]
 
 
 def stem(name: str) -> str:

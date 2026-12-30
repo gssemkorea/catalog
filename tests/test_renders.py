@@ -126,3 +126,17 @@ def test_review_only_parts_of_the_mockup_are_not_shipped(html):
     js = (config.STATIC / "js" / "catalog.js").read_text(encoding="utf-8")
     for s in ("noindex", "시안", "rv-new", "data-old"):
         assert s not in html and s not in css and s not in js, s
+
+
+def test_band_picture_is_tied_to_the_content_column():
+    """On wide screens the banner picture must not stick to the window edge, away from the title."""
+    css = (config.STATIC / "css" / "catalog.css").read_text(encoding="utf-8")
+    assert "right:max(28px,calc((100% - 1320px)/2 + 28px))" in css and ".wrap{max-width:1320px" in css
+
+
+def test_every_band_has_its_own_render_background(html, renders):
+    bands = re.findall(r'<header class="band">(.*?)</header>', html, re.S)
+    keys = ["bg_micro", "bg_mid", "bg_mini", "bg_maxi", "bg_anchor", "bg_inst"]
+    assert len(bands) == len(keys)
+    for band, key in zip(bands, keys):
+        assert 'class="band-bg"' in band and renders["sets"][key]["l"] in band, key

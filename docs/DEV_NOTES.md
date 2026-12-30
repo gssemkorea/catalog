@@ -55,6 +55,7 @@ Complation→Compression, Calvanium→Calvarium, Retactor→Retractor. 근거는
 
 페이지의 제품 그림, 배너, 첫 화면, 두개골, 포장이 모두 3D 렌더다. 사진(`img/products`, `img/banners`)은 저장소에 남아 있지만 페이지와 `dist/`에는 쓰이지 않는다. 그래서 1~4번(대체 사진, legacy 사진, 반전 사진, 배너 라이선스)은 화면에 더는 영향이 없다. `release.py --public`의 라이선스 검사는 사진 기준이라 아직 중단된다.
 
+- 배너 배경: `renders.json`의 `bg_*` 6장(흑백 3D 렌더, 투명 유지). 진하기는 `catalog.css` 끝의 `.band-bg` 투명도로 조절한다. 예전 배너 사진은 쓰지 않는다.
 - 데이터: `catalog/static/img/renders.json`. `parts`는 품번별 방향 목록이고 첫 번째가 카드 그림(플레이트·기구는 사선 Angle, 스크류 94종은 정면 Front, 뚜껑이 있는 222-1216·222-2001·222-2010은 닫힌 Closed, 마우스를 올리면 Open), `sets`는 세트·두개골·포장·배너.
 - 마크업: 카드·표 줄·확대 버튼의 `data-r`이 렌더 품번이다. 222-1038은 부품 4개라 `222-1038|cannula`처럼 나눈다. 새 구역은 `_sections.html`, 앵커 치수도는 `catalog/anchor.py`(품번마다 한 장, 표 줄을 고르면 바뀜).
 - 앵커 치수도의 숫자는 기존 카탈로그 값 그대로다(3D에서 잰 값이 아니다).
