@@ -5,7 +5,7 @@
 ```
 catalog/        Flask 패키지 (templates, static/css, static/js, static/img = 빌드 산출물)
 assets_src/     빌드 입력: legacy/(구 HTML에서 추출), banners.json, overrides.json, required_keys.txt
-tools/          import_renders.py, build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
+tools/          import_renders.py, import_packs.py, build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
 tests/          pytest
 ref/            2025-10-15 구 카탈로그 2종 (보관)
 dist/           내보내기 결과 (git 제외)
@@ -22,6 +22,7 @@ python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
 $env:PYTHONUTF8=1
 
 python tools/import_renders.py          # 3D 렌더 복사 + renders.json (렌더가 바뀌었을 때만)
+python tools/import_packs.py            # 포장 그림 (import_renders 다음에 실행)
 python tools/build_assets.py            # 이미지 파생 + manifest.json (증분)
 flask --app catalog run --debug         # http://127.0.0.1:5000/
 pytest

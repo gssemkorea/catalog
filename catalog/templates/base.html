@@ -22,6 +22,7 @@ d.dataset.theme=t})()</script>
 {% block body %}{% endblock %}
 {% include '_plate_modal.html' %}
 <script>window.CAT={{ cat|tojson }}</script>
+<script src="{{ asset('js/zoom.js') }}" defer></script>
 <script src="{{ asset('js/catalog.js') }}" defer></script>
 <script src="{{ asset('js/plate.js') }}" defer></script>
 <script src="{{ asset('js/chapters.js') }}" defer></script>

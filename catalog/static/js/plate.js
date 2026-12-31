@@ -11,6 +11,7 @@
   function tint(l){return color&&l!=='Packed'?'url(#pm-'+COLORS[color][0]+')':'none'}
   function drop(){run++; if(v3)v3.stop(); v3=null}
   function still(v){
+    if(v.l==='Packed')return picZoom(v,part+' packed');                                        /* zoom.js */
     var i=new Image(); i.width=v.w; i.height=v.h; i.alt=(part+' '+v.l).trim(); i.style.filter=tint(v.l); i.src=v.f||v.c; return i;
   }
   function note(t){var n=document.createElement('p'); n.textContent=t; return n}

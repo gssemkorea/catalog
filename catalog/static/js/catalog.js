@@ -39,7 +39,11 @@
       mx=document.getElementById('mx'),main=document.querySelector('main'),last=null,
       behind=[].slice.call(document.querySelectorAll('.top, main, .turn, footer'));
   function setBehind(on){behind.forEach(function(el){el.inert=on})}
-  function show(v){mi.width=v.w; mi.height=v.h; mi.src=v.f||v.c}
+  function show(v){
+    var z=modal.querySelector('.zm'), in4k=v.l==='Packed'; if(z)z.remove(); mi.hidden=in4k;
+    if(in4k){mi.before(picZoom(v,mi.alt+' packed')); return}            /* zoom.js */
+    mi.width=v.w; mi.height=v.h; mi.src=v.f||v.c;
+  }
   function openM(title,sub,views,svg){   /* svg: a dimension drawing, shown before the views */
     document.getElementById('mt').textContent=title; document.getElementById('ms').textContent=sub;
     mi.alt=(title+' '+sub).trim(); mv.textContent=''; mi.hidden=!!svg;
@@ -53,7 +57,7 @@
       b.type='button'; b.setAttribute('aria-pressed',i===first); im.src=v.c; im.alt=''; im.className='rr'; b.append(im,v.l);
       b.onclick=function(){
         if(svg)svg.toggleAttribute('hidden',!v.svg);
-        mi.hidden=!!v.svg; if(!v.svg)show(v);
+        var z=modal.querySelector('.zm'); if(z)z.remove(); mi.hidden=!!v.svg; if(!v.svg)show(v);
         [].forEach.call(mv.children,function(x){x.setAttribute('aria-pressed',x===b)});
       };
       mv.append(b);
@@ -63,7 +67,7 @@
   function closeM(){
     if(!modal.classList.contains('open'))return;
     modal.classList.remove('open'); setBehind(false); mv.textContent='';
-    var g=modal.querySelector('.dimv'); if(g)g.remove();
+    modal.querySelectorAll('.dimv,.zm').forEach(function(g){g.remove()}); mi.hidden=false;
     if(last&&last.focus){if(main)main.getBoundingClientRect();last.focus()} last=null;
   }
   function describe(part,from){

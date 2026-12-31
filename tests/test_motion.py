@@ -54,3 +54,20 @@ def test_stage_has_a_largest_size_and_no_long_scroll():
 
 def test_visitor_can_close_and_open_the_case_again(client):
     assert re.search(r'<button type="button" class="mo-btn"', _hero(client.get("/").get_data(as_text=True)))
+
+
+def test_case_video_can_be_downloaded(client):
+    tag = re.search(r'<a class="mo-dl"[^>]*>', _hero(client.get("/").get_data(as_text=True)))[0]
+    assert 'download="Osteo-Fit_CMF_Case.mp4"' in tag
+    r = client.get(re.search(r'href="([^"]+)"', tag)[1])
+    assert r.status_code == 200 and r.mimetype == "video/mp4"
+    head = r.get_data()[:200_000]
+    assert head[4:8] == b"ftyp" and b"moov" in head      # starts playing before all of it has arrived
+
+
+def test_case_video_is_exported_but_not_offered_in_the_single_file(tmp_path):
+    index, _ = freeze(tmp_path / "dist")
+    assert (index.parent / re.search(r'class="mo-dl" href="([^"?]+)', index.read_text(encoding="utf-8"))[1]).exists()
+    out = tmp_path / "one.html"
+    inline(index, out, 60, 30, None)
+    assert "mo-dl" not in re.sub(r"<style.*?</style>", "", out.read_text(encoding="utf-8"), flags=re.S)

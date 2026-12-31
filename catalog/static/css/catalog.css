@@ -398,9 +398,12 @@ body.q .pidx,body.q #placement,body.q #packaging{display:none}
 .hero:not(.play) .mo{display:none}
 .hero.play .hero-set{display:none}
 .hero.play .mo{aspect-ratio:1600/708}
-.hero.play .mo-btn{display:block;grid-area:p;justify-self:center;align-self:end;margin-bottom:-8px;z-index:1;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fg);font:500 12px var(--mono);cursor:pointer;transition:opacity .4s}
-.hero.play .mo-btn:disabled{opacity:0;cursor:default}
-.hero.play .mo-btn:hover{border-color:var(--fg-2)}
+.hero .wrap>.mo-bar{grid-area:p;justify-self:center;align-self:end;margin-bottom:-8px;z-index:1;display:flex;gap:10px}
+.mo-btn,.mo-dl{padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg) 60%,transparent);color:var(--fg);font:500 12px var(--mono);white-space:nowrap;cursor:pointer;transition:opacity .4s}
+.hero.play .mo-btn{display:block}
+.hero.play .mo-btn:disabled,.hero.play .mo-btn:disabled+.mo-dl{opacity:0;cursor:default}
+.hero.play .mo-btn:disabled+.mo-dl:focus-visible{opacity:1}
+.hero.play .mo-btn:hover,.mo-dl:hover{border-color:var(--fg-2)}
 @media (max-width:760px){
   .hero .over{font-size:10px;letter-spacing:.14em;white-space:nowrap}.hero .over::before,.hero .over::after{display:none}
   .hero.play .mo{width:100vw;aspect-ratio:16/11}

@@ -63,6 +63,9 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     # the first-screen motion is too heavy for one file: the still picture stays
     html = re.sub(r'<script type="application/json" id="motion">.*?</script>\s*<script>.*?</script>', "", html, flags=re.S)
 
+    # the video stays a separate file, so the single file does not offer it
+    html = re.sub(r'\s*<a class="mo-dl"[^>]*>.*?</a>', "", html, flags=re.S)
+
     # part map: one re-encoded data URI per part
     cat_m = re.search(r"<script>window\.CAT=(\{.*?\})</script>", html, re.S)
     cat = json.loads(cat_m.group(1))

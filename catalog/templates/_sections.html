@@ -3,7 +3,8 @@
    motion or in the single-file export the still picture before it stays. data-a/-b: part of the scroll a caption is shown for. #}
 {% macro hero_motion(n=96) -%}
     <canvas class="mo" aria-hidden="true"></canvas>
-    <button type="button" class="mo-btn" disabled>Close the case</button>
+    <div class="mo-bar"><button type="button" class="mo-btn" disabled>Close the case</button>
+    <a class="mo-dl" href="{{ asset('video/osteo-fit-cmf-case.mp4') }}" download="Osteo-Fit_CMF_Case.mp4" title="MP4, 8 s, 2560 x 1440, 4.6 MB">Download video</a></div>
     {% set ns = namespace(f=[], h=[], m=[]) %}
     {% for i in range(n) %}
       {% set _ = ns.f.append(asset('img/motion/f/%03d.webp' % i)) %}{% set _ = ns.h.append(asset('img/motion/h/%03d.webp' % i)) %}
