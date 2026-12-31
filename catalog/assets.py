@@ -38,6 +38,11 @@ def renders() -> dict:
     return current_app.extensions["renders"]
 
 
+def plates() -> dict:
+    """{plate: {"std": standard finish or None, "az": camera azimuth of the 3D file (only when there is one)}}."""
+    return current_app.extensions["plates"]
+
+
 def view(part: str, label: str) -> dict:
     return next(v for v in renders()["parts"][part] if v["l"] == label)
 

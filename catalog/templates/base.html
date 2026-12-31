@@ -13,11 +13,15 @@ d.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="{{ asset('css/catalog.css') }}">
+<link rel="stylesheet" href="{{ asset('css/plate.css') }}">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
 </head>
 <body class="shape">
 <script>try{var v=localStorage.getItem('osteofit.view')||localStorage.getItem('view_bw')||localStorage.getItem('view_w');if(v&&v!=='shape')document.body.classList.remove('shape')}catch(e){}</script>
 {% block body %}{% endblock %}
+{% include '_plate_modal.html' %}
 <script>window.CAT={{ cat|tojson }}</script>
 <script src="{{ asset('js/catalog.js') }}" defer></script>
+<script src="{{ asset('js/plate.js') }}" defer></script>
 </body>
 </html>

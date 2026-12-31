@@ -1,0 +1,42 @@
+/* plate window: picture or 3D on the left, colour choice on the right */
+.pm{--pm-tile:#0e0e0e;position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px;background:rgba(0,0,0,.66)}
+:root[data-theme=light] .pm{--pm-tile:#f4f4f1;background:rgba(30,30,28,.42)}
+.pm.open{display:flex}
+.pm button{font:inherit;color:inherit;cursor:pointer}
+.pm :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.pm-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.38);width:min(920px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding:20px}
+.pm.big .pm-box{width:min(1240px,100%)}
+@media (prefers-reduced-motion:no-preference){.pm.open .pm-box{animation:pm-in .2s cubic-bezier(.2,.7,.2,1)}@keyframes pm-in{from{opacity:0;transform:translateY(10px)}}}
+.pm-st{height:clamp(220px,calc(100vh - 190px),440px);position:relative;border-radius:12px;background:var(--pm-tile);overflow:hidden}
+.pm.big .pm-st{height:clamp(220px,calc(100vh - 190px),860px)}
+.pm-st img{width:100%;height:100%;object-fit:contain;padding:36px;display:block}
+.pm-st canvas{display:block;cursor:grab}.pm-st canvas:active{cursor:grabbing}
+.pm-st p{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-size:12px;color:var(--fg-2);pointer-events:none}
+.pm-v{display:flex;gap:8px;margin-top:12px}.pm-v:empty{display:none}
+.pm-v button{background:var(--pm-tile);border:1px solid transparent;border-radius:10px;color:var(--fg-2);font-size:12px;line-height:1.3;padding:8px 6px 6px;flex:1;max-width:92px;transition:border-color .15s,color .15s}
+.pm-v button:hover{color:var(--fg)}.pm-v button[aria-pressed=true]{border-color:var(--fg);color:var(--fg)}
+.pm-v img,.pm-v svg{display:block;width:100%;height:42px;object-fit:contain;margin-bottom:4px}
+.pm-r{display:flex;flex-direction:column;gap:26px;padding:4px 0;min-width:0}
+.pm-h{display:flex;justify-content:space-between;gap:12px}
+.pm-h h2{font:500 22px/1.25 var(--mono);letter-spacing:0;text-transform:none;margin:0;overflow-wrap:anywhere}
+.pm-h p{margin:6px 0 0;color:var(--fg-2);font-size:13px;line-height:1.45}
+.pm button.pm-x{background:none;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:19px;line-height:1;padding:0;flex:none;display:grid;place-items:center;transition:background .15s,color .15s}
+.pm button.pm-x:hover{background:var(--fg);color:var(--bg)}
+.pm-c h3{font:400 13px/1.4 var(--body);letter-spacing:0;text-transform:none;color:var(--fg-2);margin:0 0 12px;display:flex;justify-content:space-between}
+.pm-c h3 b{font-weight:500;color:var(--fg)}
+.pm-sw{display:flex;gap:14px;padding-left:4px}
+.pm-sw button{width:36px;height:36px;border-radius:50%;border:0;padding:0;background:linear-gradient(145deg,color-mix(in srgb,var(--c),#fff 38%),var(--c) 48%,color-mix(in srgb,var(--c),#000 26%));box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--line);transition:box-shadow .15s}
+.pm-sw button:hover{box-shadow:0 0 0 3px var(--panel),0 0 0 4px var(--fg-2)}
+.pm-sw button[aria-checked=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--fg)}
+.pm-sw button:focus-visible{outline-offset:7px}
+.pm-c p{margin:14px 0 0;font-size:12px;line-height:1.5;color:var(--fg-2);min-height:3em}
+.pm-a{margin-top:auto;display:grid;gap:8px}
+.pm-a button{background:none;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:13px;transition:border-color .15s}.pm-a button:hover{border-color:var(--fg)}
+@media (max-width:720px){
+  .pm{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .pm-box{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px;position:relative}
+  .pm-st{height:clamp(170px,calc(100vh - 420px),300px)}.pm.big .pm-st{height:min(460px,56vh)}
+  .pm-st img{padding:24px}.pm-r{gap:18px;padding:0 4px 4px}
+  .pm button.pm-x{position:absolute;top:20px;right:20px;background:var(--panel);width:40px;height:40px;z-index:2}
+  .pm-sw button{width:40px;height:40px}.pm-c p{min-height:0}
+}

@@ -2,17 +2,20 @@ from __future__ import annotations
 
 from flask import Blueprint, abort, jsonify, redirect, render_template, request
 
-from .assets import asset, manifest, renders
+from .assets import asset, manifest, plates, renders
 
 bp = Blueprint("catalog", __name__)
 
 
 def cat_payload() -> dict:
-    """What the page script needs: r = part -> views, s = set render -> large image."""
+    """What the page script needs: r = part -> views, s = set render -> large image,
+    p = plate -> standard colour, 3D file and camera azimuth, v = 3D viewer module."""
     r = {part: [{"l": v["l"], "c": asset(v["c"]), "f": asset(v["f"]), "w": v["w"], "h": v["h"]} for v in views]
          for part, views in renders()["parts"].items()}
     s = {key: {"f": asset(e["l"]), "w": e["w"], "h": e["h"]} for key, e in renders()["sets"].items()}
-    return {"r": r, "s": s}
+    p = {part: {"c": e["std"], **({"m": asset(f"models/plates/{part}.bin"), "a": e["az"]} if "az" in e else {})}
+         for part, e in plates().items()}
+    return {"r": r, "s": s, "p": p, "v": asset("js/viewer3d.js")}
 
 
 @bp.get("/")

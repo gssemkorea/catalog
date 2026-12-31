@@ -57,6 +57,12 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
                   lambda m: "<script>\n" + (root / m.group(1)).read_text(encoding="utf-8") + "\n</script>", html)
     html = re.sub(r'<link rel="preload" as="image"[^>]*>\n?', "", html)
 
+    # the 3D viewer needs the internet and its own files: the plate window keeps only the colours
+    html = re.sub(r'<script type="importmap">.*?</script>\n?', "", html, flags=re.S)
+
+    # the first-screen motion is too heavy for one file: the still picture stays
+    html = re.sub(r'<script type="application/json" id="motion">.*?</script>\s*<script>.*?</script>', "", html, flags=re.S)
+
     # part map: one re-encoded data URI per part
     cat_m = re.search(r"<script>window\.CAT=(\{.*?\})</script>", html, re.S)
     cat = json.loads(cat_m.group(1))
@@ -67,6 +73,10 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
         cat["r"][part] = [v]
     for s in cat["s"].values():
         s["f"] = None  # modal reuses the <img> of the tile
+    cat.pop("v", None)
+    for p in cat.get("p", {}).values():
+        p.pop("m", None)
+        p.pop("a", None)
     cat_json = json.dumps(cat, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = html.replace(cat_m.group(0), "<script>window.CAT=" + cat_json + "</script>")
 

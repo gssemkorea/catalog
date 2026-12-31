@@ -62,3 +62,16 @@ Complation→Compression, Calvanium→Calvarium, Retactor→Retractor. 근거는
 - 단일 파일판은 9 MB 제한 때문에 품번마다 사선 그림 한 장(최대 400 px)만 담는다.
 - 두개골 그림: BodyParts3D, CC BY 4.0 출처 표시를 지우면 안 된다.
 - 회귀 방지: `tests/test_renders.py`.
+
+## 9. 플레이트 확대창: 색 선택과 3D (2026-12-31)
+- 플레이트를 누르면 `templates/_plate_modal.html` 창이 열린다(`js/plate.js`, `css/plate.css`). 스크류·기구·세트는 예전 `#modal` 그대로. `catalog.js`의 `openPart`가 먼저 `openPlate`를 부른다.
+- 색: 원 4개(Silver 기본·Gold·Green·Blue). 정지 그림은 SVG 필터(`#pm-gold` 등, 밝기별 색 표), 3D는 금속 색을 바꾼다. 화면용 색이며 실물 측정값이 아니다.
+- `static/models/plates.json`: `std` = 품번의 표준 마감(`silver` = 양극산화 안 함, `null` = 확인 안 됨), `az` = 3D 첫 방위(3D 파일이 있을 때만). 표준색이 아니면 창에 Concept 문구가 나온다.
+- 3D: `static/models/plates/<품번>.bin` 140종(gzip, 크기를 같은 값으로 맞춘 모양 데이터, 실제 치수 없음). 읽는 법은 `js/viewer3d.js`의 `load`. 160-1000·160-0000·200-3001·200-3004는 모양 확인 전이라 3D를 넣지 않았다.
+- three.js 0.188.0·three-mesh-bvh 0.10.1은 `base.html`의 importmap(jsdelivr)에서 받는다. 단일 파일에서는 `inline.py`가 3D를 빼고 색만 남긴다.
+- 느린 기기는 `plate.js`의 `cost()`가 한 장 계산 시간을 재서 해상도와 표본을 낮춘다. 3D를 못 여는 기기는 정지 그림과 안내 문구.
+
+## 10. 첫 화면 케이스 연출의 그림 크기 (2026-12-31)
+- `static/img/motion/`: `h` = 고해상도 화면(2560x1133, 마지막 장면만 3840x1700, 96장), `f` = 일반 화면(1600x708, 96장), `m` = 휴대폰(1200x531, 49장). 셋 다 투명 WebP이고 위아래 빈 여백은 잘라 두었다.
+- 방문자는 한 벌만 받는다. 그려지는 폭이 1700픽셀을 넘고 회선이 느리지 않으면 `h`, 창 폭 760 이하면 `m`, 나머지는 `f`(`catalog.js`).
+- 큰 그림은 그리는 순간에 풀면 끊긴다. `pick()`이 앞으로 쓸 몇 장을 미리 풀어 두고 지난 것은 버린다.

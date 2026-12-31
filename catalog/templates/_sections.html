@@ -1,10 +1,24 @@
 {% from "_macros.html" import set_img %}
+{# First screen: scrolling plays img/motion (f = wide screens, h = the same for sharp screens, m = phones, every other frame). Without script, with reduced
+   motion or in the single-file export the still picture before it stays. data-a/-b: part of the scroll a caption is shown for. #}
+{% macro hero_motion(n=96) -%}
+    <canvas class="mo" aria-hidden="true"></canvas>
+    <button type="button" class="mo-btn" disabled>Close the case</button>
+    {% set ns = namespace(f=[], h=[], m=[]) %}
+    {% for i in range(n) %}
+      {% set _ = ns.f.append(asset('img/motion/f/%03d.webp' % i)) %}{% set _ = ns.h.append(asset('img/motion/h/%03d.webp' % i)) %}
+      {% if i % 2 == 0 or i == n - 1 %}{% set _ = ns.m.append(asset('img/motion/m/%03d.webp' % i)) %}{% endif %}
+    {% endfor %}
+    <script type="application/json" id="motion">{{ {'f': ns.f, 'h': ns.h, 'm': ns.m}|tojson }}</script>
+    <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection||{}).saveData)document.querySelector('.hero').classList.add('play')</script>
+{%- endmacro %}
+
 {# Product-line shortcuts right under the hero: (section id, title, part shown, line below). #}
 {% macro product_index() -%}
 <nav class="pidx" aria-label="Product lines"><div class="wrap">
   {% for id, title, part, line in [
     ('micro', 'Micro Plates', '120-1060', 'Ø 1.2 / 1.5 mm · 35 items'),
-    ('mid', 'Mid Plates', '160-1003', 'Ø 1.6 / 1.9 mm · 74 items'),
+    ('mid', 'Mid Plates', '160-0003', 'Ø 1.6 / 1.9 mm · 74 items'),
     ('mini', 'Mini Plates', '200-3006', 'Ø 2.0 / 2.3 mm · 117 items'),
     ('maxi', 'Maxi Plates', '240-1050', 'Ø 2.4 / 2.7 mm · 24 items'),
     ('anchor', 'Anchor System', '160-GS2-08', '60 items'),

@@ -73,6 +73,7 @@
   function openPart(el){
     var part=el.dataset.r, card=el.closest('.card'), cut=part.indexOf('|'); if(!R[part])return;
     var sub=cut>0?card.dataset.sub:(describe(part,el)||(card&&card.dataset.sub)||'');
+    if(window.openPlate&&openPlate(part,sub,R[part]))return;   /* plate.js */
     openM(cut>0?part.slice(0,cut):part,sub,R[part]);
   }
   document.addEventListener('click',function(e){
@@ -116,9 +117,15 @@
     t.addEventListener('mouseover',function(e){var r=e.target.closest('tr[data-r]'); if(r)pickAnchor(r)});
     t.addEventListener('mouseleave',function(){pickAnchor(t.querySelector('[aria-pressed=true]'))});
   });
-  /* hovering a screw table row shows that part in the picture beside it */
+  /* hovering a screw table row shows that part in the picture beside it; leaving the table brings the default size back */
   document.querySelectorAll('.group.series').forEach(function(g){
     var z=g.querySelector('.zoom[data-r]'), im=z&&z.querySelector('img'); if(!im)return;
+    var part=z.dataset.r, keep=im.cloneNode();
+    g.querySelector('.parts').addEventListener('mouseleave',function(){
+      if(z.dataset.r===part)return;
+      var b=z.querySelector('.sbar'); z.dataset.r=part; if(b)b.style.visibility='';
+      ['srcset','src','width','height'].forEach(function(k){if(keep.hasAttribute(k))im.setAttribute(k,keep.getAttribute(k))});
+    });
     g.addEventListener('mouseover',function(e){
       var t=e.target.closest('tr[data-r]'); if(!t||z.dataset.r===t.dataset.r)return;
       var v=R[t.dataset.r][0], b=z.querySelector('.sbar');
@@ -165,4 +172,62 @@
   var h=location.hash.replace('#','');
   if(h&&/^[a-z]+$/.test(h)&&document.getElementById(h)){setTimeout(function(){document.getElementById(h).scrollIntoView()},0)}
   run();
+})();
+
+/* ---- first screen: the case opens by itself once (frames from #motion on a canvas) ---- */
+(function(){
+  var hero=document.querySelector('.hero.play'), data=document.getElementById('motion'); if(!hero||!data)return;
+  var c=hero.querySelector('.mo'), x=c.getContext('2d'), btn=hero.querySelector('.mo-btn'), small=innerWidth<=760,
+      big=c.clientWidth*Math.min(2,devicePixelRatio||1)>1700&&!((navigator.connection||{}).downlink<5),   /* sharp screen on a fast line */
+      urls=JSON.parse(data.textContent)[small?'m':big?'h':'f'], N=urls.length, file=[], bm={}, wait={},
+      SEC=4.6, HOLD=900, AHEAD=7,                                     /* seconds to open, pause before it, frames decoded in advance */
+      pos=0, to=0, last=0, busy=false, ready=false, seen=false, need=0;
+  function near(k){for(var d=0;d<N;d++){if(file[k-d])return k-d; if(file[k+d])return k+d} return -1}   /* nearest frame that has arrived */
+  function decode(k){
+    if(k<0||bm[k]||wait[k])return; wait[k]=1;
+    (file[k] instanceof Blob?createImageBitmap(file[k]):Promise.resolve(file[k])).then(function(b){wait[k]=0; bm[k]=b; if(!busy)draw()},function(){wait[k]=0});
+  }
+  function pick(k){                                                   /* large frames take too long to decode while drawing: keep a few ready */
+    var dir=to>pos||!pos?1:-1, want={}, i, best=-1;
+    for(i=0;i<=AHEAD;i++){var n=near(Math.max(0,Math.min(N-1,k+dir*i))); want[n]=1; decode(n)}
+    for(i in bm)if(best<0||Math.abs(i-k)<Math.abs(best-k))best=+i;
+    for(i in bm)if(!want[i]&&+i!==best){if(bm[i].close)bm[i].close(); delete bm[i]}
+    return best<0?null:bm[best];
+  }
+  function draw(){
+    var e=pos*pos*(3-2*pos), i=pick(Math.round(e*(N-1)));
+    var r=Math.min(2,devicePixelRatio||1), w=Math.round(c.clientWidth*r), h=Math.round(c.clientHeight*r);
+    if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    x.clearRect(0,0,w,h); if(!i)return;
+    var u=Math.min(1,e/.2), z=1+(small?.55:0)*(1-u*u*(3-2*u)), s=w/i.width*z;   /* phones: the closed case is drawn larger */
+    x.imageSmoothingQuality='high'; x.drawImage(i,(w-i.width*s)/2,(h-i.height*s)/2,i.width*s,i.height*s);
+  }
+  function tick(now){
+    var step=Math.min(100,now-last)/1000/SEC; last=now;
+    pos=to>pos?Math.min(to,pos+step):Math.max(to,pos-step*1.6);
+    draw(); if(pos!==to)return requestAnimationFrame(tick);
+    busy=false; btn.disabled=false; btn.textContent=to?'Close the case':'Open the case';
+  }
+  function wake(){if(!busy){busy=true;last=performance.now()-16;requestAnimationFrame(tick)}}
+  function go(t){to=t; wake()}
+  function auto(){if(ready&&seen)setTimeout(function(){if(!to&&btn.disabled)go(1)},HOLD)}
+  function get(u){
+    var img=function(){return new Promise(function(ok,no){var i=new Image(); i.onload=function(){ok(i)}; i.onerror=no; i.src=u})};
+    return window.createImageBitmap&&location.protocol!=='file:'?fetch(u).then(function(r){if(!r.ok)throw 0; return r.blob()}):img();
+  }
+  function load(k){
+    return get(urls[k]).then(function(f){file[k]=f; if(!busy)draw()},function(){})
+    .then(function(){if((small||k%2===0)&&!--need){ready=true; auto()}})}
+  function start(){                                                   /* first frame, then every 8th, 4th, 2nd, the rest */
+    var rank=function(k){return k%8?k%4?k%2?3:2:1:0}, q=[];
+    for(var k=0;k<N;k++){if(k)q.push(k); if(small||k%2===0)need++}
+    q.sort(function(a,b){return rank(a)-rank(b)||a-b});
+    function next(){if(q.length)return load(q.shift()).then(next)}
+    load(0).then(function(){for(var j=0;j<6;j++)next()});
+  }
+  btn.addEventListener('click',function(){go(to?0:1)});
+  c.addEventListener('pointerenter',function(e){if(e.pointerType==='mouse'&&ready&&!to&&!busy)go(1)});   /* closed case: hovering opens it */
+  addEventListener('resize',draw);
+  new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();start()}}).observe(hero);
+  new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();seen=true;auto()}},{threshold:.5}).observe(c);
 })();

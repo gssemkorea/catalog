@@ -1,0 +1,14 @@
+{# Plate window: views, anodized colour and 3D (static/js/plate.js). The filters colour the silver renders by brightness; screen colours only. #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<filter id="pm-gold" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0.127 0.255 0.382 0.454 0.546 0.653 0.747 0.84 0.974 0.987"/><feFuncG type="table" tableValues="0 0.106 0.213 0.319 0.392 0.487 0.596 0.693 0.794 0.94 0.956"/><feFuncB type="table" tableValues="0 0.027 0.053 0.08 0.137 0.209 0.294 0.393 0.528 0.735 0.76"/></feComponentTransfer></filter>
+<filter id="pm-green" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0.005 0.01 0.015 0.064 0.114 0.169 0.25 0.401 0.611 0.638"/><feFuncG type="table" tableValues="0 0.088 0.177 0.265 0.34 0.437 0.549 0.651 0.765 0.912 0.929"/><feFuncB type="table" tableValues="0 0.069 0.138 0.207 0.277 0.372 0.479 0.582 0.705 0.866 0.886"/></feComponentTransfer></filter>
+<filter id="pm-blue" color-interpolation-filters="sRGB"><feColorMatrix values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="0 0.025 0.049 0.074 0.134 0.207 0.299 0.407 0.554 0.744 0.768"/><feFuncG type="table" tableValues="0 0.027 0.053 0.08 0.14 0.214 0.305 0.412 0.557 0.748 0.771"/><feFuncB type="table" tableValues="0 0.103 0.207 0.31 0.378 0.473 0.58 0.678 0.787 0.929 0.945"/></feComponentTransfer></filter>
+</svg>
+<div class="pm" id="pm" role="dialog" aria-modal="true" aria-labelledby="pm-t"><div class="pm-box">
+  <div class="pm-l"><div class="pm-st" id="pm-st"></div><div class="pm-v" id="pm-v" role="group" aria-label="보는 방향"></div></div>
+  <div class="pm-r">
+    <div class="pm-h"><div><h2 id="pm-t"></h2><p id="pm-s"></p></div><button type="button" class="pm-x" id="pm-x" aria-label="닫기">×</button></div>
+    <div class="pm-c"><h3>Color <b id="pm-n"></b></h3><div class="pm-sw" id="pm-sw" role="radiogroup" aria-label="표면 색"></div><p id="pm-k"></p></div>
+    <div class="pm-a"><button type="button" id="pm-big">Enlarge</button></div>
+  </div>
+</div></div>

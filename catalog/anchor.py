@@ -68,7 +68,7 @@ def anchor_figure(part: str, desc: str, parts: list[str], shown: bool) -> Markup
         f'<path class="ds" d="{dashes}"/><path class="ln" d="{lines}"/><path class="ar" d="{arrows}"/>{"".join(texts)}</svg>')
 
 
-def anchor_figures(models: list[tuple[str, str]]) -> Markup:
-    """One drawing per (part, description); the first is visible, the page script shows the chosen one."""
+def anchor_figures(models: list[tuple[str, str]], default: str) -> Markup:
+    """One drawing per (part, description); `default` is visible, the page script shows the chosen one."""
     parts = [p for p, _ in models]
-    return Markup("").join(anchor_figure(p, d, parts, i == 0) for i, (p, d) in enumerate(models))
+    return Markup("").join(anchor_figure(p, d, parts, p == default) for p, d in models)
