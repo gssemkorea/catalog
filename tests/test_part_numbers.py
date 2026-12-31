@@ -1,4 +1,4 @@
-"""Part-number corrections approved 2026-12-29 (docs/DEV_NOTES.md section 7)."""
+"""Part-number corrections approved 2026-12-29."""
 import re
 
 import pytest

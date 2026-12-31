@@ -1,5 +1,5 @@
 # Builds the static catalog from the committed sources (catalog/static/img is tracked,
-# so company_db is not needed) and deploys dist/ to GitHub Pages at catalogv2.gssem.kr.
+# so nothing else is needed) and deploys dist/ to GitHub Pages at catalogv2.gssem.kr.
 # Repository settings -> Pages -> Source must be "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -37,7 +37,7 @@ jobs:
           python tools/inline.py dist/index.html --out dist/Osteo-Fit_CMF_Catalog.html
           echo "$CUSTOM_DOMAIN" > dist/CNAME
           touch dist/.nojekyll
-      - name: Tests (manifest, images, app, export)
+      - name: Tests
         run: python -m pytest -q
       - uses: actions/configure-pages@v5
         with:

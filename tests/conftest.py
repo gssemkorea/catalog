@@ -21,13 +21,6 @@ def client(app):
 
 
 @pytest.fixture(scope="session")
-def manifest():
-    if not config.MANIFEST.exists():
-        pytest.skip("manifest.json not built yet (run tools/build_assets.py)")
-    return json.loads(config.MANIFEST.read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="session")
 def renders():
     return json.loads(config.RENDERS.read_text(encoding="utf-8"))
 

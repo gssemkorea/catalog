@@ -3,7 +3,7 @@ import re
 from tests.conftest import TEMPLATE
 
 
-def test_index_renders(client, manifest, template_keys):
+def test_index_renders(client):
     r = client.get("/")
     assert r.status_code == 200
     assert r.mimetype == "text/html" and r.mimetype_params.get("charset", "").lower() == "utf-8"
@@ -31,20 +31,8 @@ def test_head_order_boot_script_before_css(client):
     assert html.index("osteofit.theme") < html.index("catalog.css")
 
 
-def test_img_redirect(client, manifest):
-    r = client.get("/img/120-1004")
-    assert r.status_code == 302 and r.headers["Location"].endswith(".webp")
-    assert "-800." in r.headers["Location"]
-    r = client.get("/img/120-1004?v=f")
-    assert "-full." in r.headers["Location"]
-    assert client.get("/img/nope").status_code == 404
-    assert client.get("/img/120-1004?v=x").status_code == 400
-
-
-def test_static_manifest_and_health(client, manifest):
-    assert client.get("/static/img/manifest.json").status_code == 200
-    j = client.get("/healthz").get_json()
-    assert j["ok"] and j["products"] == len(manifest["products"])
+def test_health(client, renders):
+    assert client.get("/healthz").get_json() == {"ok": True, "parts": len(renders["parts"])}
 
 
 def test_sample3d_page(client):

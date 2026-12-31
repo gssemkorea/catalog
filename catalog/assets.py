@@ -1,4 +1,4 @@
-"""Manifest loading and the `asset()` URL helper.
+"""Render list loading and the `asset()` URL helper.
 
 `asset()` deliberately does not use `url_for('static', ...)`: the frozen export must
 work over file://, so the base is a plain config string ("/static" in dev, "static"
@@ -15,18 +15,6 @@ from flask import current_app
 
 _HASHED = re.compile(r"\.[0-9a-f]{8}\.(webp|png|jpg|svg)$")
 _hash_cache: dict[tuple[str, int], str] = {}
-
-
-def load_manifest(path: Path) -> dict:
-    if not path.exists():
-        return {"version": 0, "products": {}, "banners": {}, "images": {}, "_missing": str(path)}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["_mtime_ns"] = path.stat().st_mtime_ns
-    return data
-
-
-def manifest() -> dict:
-    return current_app.extensions["manifest"]
 
 
 def load_renders(path: Path) -> dict:

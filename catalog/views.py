@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from flask import Blueprint, abort, jsonify, redirect, render_template, request
+from flask import Blueprint, jsonify, render_template
 
-from .assets import asset, manifest, plates, renders
+from .assets import asset, plates, renders
 
 bp = Blueprint("catalog", __name__)
 
@@ -29,17 +29,6 @@ def sample3d():
     return render_template("sample3d.html")
 
 
-@bp.get("/img/<key>")
-def img(key: str):
-    e = manifest().get("products", {}).get(key)
-    if not e:
-        abort(404)
-    v = request.args.get("v", "m")
-    if v not in ("t", "m", "f"):
-        abort(400)
-    return redirect(asset(e[v]), code=302)
-
-
 @bp.get("/favicon.ico")
 def favicon():
     return "", 204
@@ -47,5 +36,4 @@ def favicon():
 
 @bp.get("/healthz")
 def healthz():
-    m = manifest()
-    return jsonify(ok=True, products=len(m.get("products", {})), built=m.get("built"))
+    return jsonify(ok=True, parts=len(renders()["parts"]))

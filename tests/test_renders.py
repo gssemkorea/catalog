@@ -15,6 +15,12 @@ def html(app):
     return app.test_client().get("/").get_data(as_text=True)
 
 
+def test_template_keys_resolve(renders, template_keys):
+    pic_keys, data_keys = template_keys
+    assert pic_keys == data_keys, "pic() calls and data-r attributes diverged"
+    assert pic_keys <= set(renders["parts"])
+
+
 def test_every_listed_part_has_a_render(renders):
     parts = {p.upper() for p in re.findall(r'\bdata-p="([^"]+)"', TEMPLATE)} - {"222-1038"}
     missing = sorted(p for p in parts if p not in renders["parts"])

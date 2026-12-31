@@ -10,7 +10,7 @@ PLATES = json.loads((config.STATIC / "models" / "plates.json").read_text(encodin
 JS = {n: (config.STATIC / "js" / f"{n}.js").read_text(encoding="utf-8") for n in ("zoom", "plate", "catalog")}
 # cases, trays and screw disks are not sold in a pouch
 KITS = {"222-0001", "222-0005", "222-1000", "222-1216", "222-1612", "222-2000", "222-2001", "222-2010"}
-OLD = {"200-3004"}          # earlier 1600 px picture; its 3D shape is not settled (docs/DEV_NOTES.md)
+OLD = {"200-3004"}          # still the earlier 1600 px picture
 
 
 def packed(renders):

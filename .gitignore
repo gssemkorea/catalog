@@ -3,9 +3,14 @@ __pycache__/
 *.pyc
 .pytest_cache/
 dist/
-catalog/static/img/.build_cache.json
 company_db/
 
-# 3D source files stay out of the repo (originals live in company_db); only the
+# public repository: photo sources, old catalogs and review notes stay in the company folders
+/image_assets/
+/assets_src/
+/ref/
+/docs/ANALYSIS_*
+
+# 3D source files stay out of the repo (originals stay in the company folders); only the
 # lightweight Draco builds under catalog/static/models are committed.
 /*.glb
