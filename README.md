@@ -5,13 +5,13 @@
 ```
 catalog/        Flask 패키지 (templates, static/css, static/js, static/img = 빌드 산출물)
 assets_src/     빌드 입력: legacy/(구 HTML에서 추출), banners.json, overrides.json, required_keys.txt
-tools/          import_renders.py, import_packs.py, build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
+tools/          import_renders.py, build_assets.py, make_template.py, freeze.py, inline.py, release.py, extract_legacy.py
 tests/          pytest
 ref/            2025-10-15 구 카탈로그 2종 (보관)
 dist/           내보내기 결과 (git 제외)
 ```
 
-화면의 그림은 모두 3D 렌더다. `tools/import_renders.py`가 시안 폴더(`..\catalog_시안_261229`)의 완성 렌더를 `catalog/static/img/render/`, `set/`에 해시 이름으로 복사하고 `renders.json`을 쓴다. 자세한 내용은 `docs/DEV_NOTES.md` 8번.
+화면의 그림은 모두 3D 렌더다. `tools/import_renders.py`가 저장소 밖 렌더 폴더들(기본 목록 `..\catalog_시안_261229` + 나중에 바꾼 폴더들)을 순서대로 합쳐 `catalog/static/img/render/`, `set/`에 해시 이름으로 복사하고 `renders.json`을 쓴다. 자세한 내용은 `docs/DEV_NOTES.md` 13번.
 
 아래 제품 사진 파이프라인은 로고와 이전 사진 보관용으로만 남아 있다. 원본 제품 사진은 이 저장소와 같은 상위 폴더의 `company_db\Product_img\final_product_img` (읽기 전용). 빌드는 이를 읽어 `catalog/static/img/products/`에 400/800/full webp를 만든다.
 
@@ -21,8 +21,8 @@ dist/           내보내기 결과 (git 제외)
 python -m venv .venv; .venv\Scripts\activate; pip install -r requirements.txt
 $env:PYTHONUTF8=1
 
-python tools/import_renders.py          # 3D 렌더 복사 + renders.json (렌더가 바뀌었을 때만)
-python tools/import_packs.py            # 포장 그림 (import_renders 다음에 실행)
+python tools/import_renders.py          # 바뀔 그림을 보여 주기만 한다
+python tools/import_renders.py --apply  # 3D 렌더·포장 그림 복사 + renders.json (한 번에)
 python tools/build_assets.py            # 이미지 파생 + manifest.json (증분)
 flask --app catalog run --debug         # http://127.0.0.1:5000/
 pytest
@@ -44,8 +44,8 @@ https://catalogv2.gssem.kr/Osteo-Fit_CMF_Catalog.html 로 받을 수 있다.
 Custom domain = `catalogv2.gssem.kr` (Enforce HTTPS 체크).
 DNS: `catalogv2.gssem.kr` → CNAME `gssemkorea.github.io`.
 
-새 렌더 반영 순서: 시안 폴더에서 렌더 갱신 → `python tools/import_renders.py` →
-`pytest` → commit(`catalog/static/img` 포함) → push.
+새 렌더 반영 순서: 새 렌더 폴더를 `tools/import_renders.py`의 `LAYERS`에 추가 → `python tools/import_renders.py`로
+바뀔 그림 확인 → `--apply` → `pytest` → commit(`catalog/static/img` 포함) → push.
 
 ## 3D 샘플 페이지 (`/3d`)
 
