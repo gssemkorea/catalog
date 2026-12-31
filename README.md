@@ -32,16 +32,16 @@ python tools/release.py [--public]      # build → pytest → freeze → inline
 
 `tools/extract_legacy.py`와 `tools/make_template.py`는 구 HTML에서 1회 변환할 때만 쓴 도구다(`make_template.py`는 지금 실행하면 중단된다). 마크업을 바꾸려면 `catalog/templates/catalog.html`을 직접 편집한다.
 
-## 배포 (GitHub Pages, catalog.gssem.kr)
+## 배포 (GitHub Pages, catalogv2.gssem.kr)
 
 저장소: https://github.com/gssemkorea/catalog — `main`에 push하면 `.github/workflows/pages.yml`이
 `tools/freeze.py` + `tools/inline.py`로 `dist/`를 만들고 GitHub Pages에 배포한다
 (company_db 불필요: `catalog/static/img`가 커밋되어 있음). 단일 파일은
-https://catalog.gssem.kr/Osteo-Fit_CMF_Catalog.html 로 받을 수 있다.
+https://catalogv2.gssem.kr/Osteo-Fit_CMF_Catalog.html 로 받을 수 있다.
 
 1회 설정: Settings → Pages → Build and deployment → Source = **GitHub Actions**,
-Custom domain = `catalog.gssem.kr` (Enforce HTTPS 체크).
-DNS: `catalog.gssem.kr` → CNAME `gssemkorea.github.io`.
+Custom domain = `catalogv2.gssem.kr` (Enforce HTTPS 체크).
+DNS: `catalogv2.gssem.kr` → CNAME `gssemkorea.github.io`.
 
 새 렌더 반영 순서: 시안 폴더에서 렌더 갱신 → `python tools/import_renders.py` →
 `pytest` → commit(`catalog/static/img` 포함) → push.
@@ -52,7 +52,7 @@ DNS: `catalog.gssem.kr` → CNAME `gssemkorea.github.io`.
 모델은 `catalog/static/models/sample_star_plate.glb`(원본 69.9 MB → 2.06 MB, AI 생성 모델이라 형상 참고용).
 경량화: `npx @gltf-transform/cli simplify in.glb simp.glb --ratio 0.05 --error 0.005` →
 `npx @gltf-transform/cli optimize simp.glb out.glb --compress draco --texture-compress webp --texture-size 2048 --simplify false`.
-배포본은 `dist/3d.html`(https://catalog.gssem.kr/3d). 원본 `.glb`는 저장소 루트에서 제외(`/*.glb`).
+배포본은 `dist/3d.html`(https://catalogv2.gssem.kr/3d). 원본 `.glb`는 저장소 루트에서 제외(`/*.glb`).
 
 ## 이미지 키 해석 순서
 

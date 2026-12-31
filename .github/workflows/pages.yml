@@ -1,5 +1,5 @@
 # Builds the static catalog from the committed sources (catalog/static/img is tracked,
-# so company_db is not needed) and deploys dist/ to GitHub Pages at catalog.gssem.kr.
+# so company_db is not needed) and deploys dist/ to GitHub Pages at catalogv2.gssem.kr.
 # Repository settings -> Pages -> Source must be "GitHub Actions".
 name: Deploy to GitHub Pages
 
@@ -19,7 +19,7 @@ concurrency:
 
 env:
   PYTHONUTF8: "1"
-  CUSTOM_DOMAIN: catalog.gssem.kr
+  CUSTOM_DOMAIN: catalogv2.gssem.kr
 
 jobs:
   build:

@@ -66,8 +66,8 @@ Complation→Compression, Calvanium→Calvarium, Retactor→Retractor. 근거는
 ## 9. 플레이트 확대창: 색 선택과 3D (2026-12-31)
 - 플레이트를 누르면 `templates/_plate_modal.html` 창이 열린다(`js/plate.js`, `css/plate.css`). 스크류·기구·세트는 예전 `#modal` 그대로. `catalog.js`의 `openPart`가 먼저 `openPlate`를 부른다.
 - 색: 원 4개(Silver 기본·Gold·Green·Blue). 정지 그림은 SVG 필터(`#pm-gold` 등, 밝기별 색 표), 3D는 금속 색을 바꾼다. 화면용 색이며 실물 측정값이 아니다.
-- `static/models/plates.json`: `std` = 품번의 표준 마감(`silver` = 양극산화 안 함, `null` = 확인 안 됨), `az` = 3D 첫 방위(3D 파일이 있을 때만). 표준색이 아니면 창에 Concept 문구가 나온다.
-- 3D: `static/models/plates/<품번>.bin` 140종(gzip, 크기를 같은 값으로 맞춘 모양 데이터, 실제 치수 없음). 읽는 법은 `js/viewer3d.js`의 `load`. 160-1000·160-0000·200-3001·200-3004는 모양 확인 전이라 3D를 넣지 않았다.
+- `static/models/plates.json`: `std` = 품번의 표준 마감(`silver` = 양극산화 안 함, `null` = 확인 안 됨), `az` = 3D 첫 방위(3D 파일이 있을 때만). 창은 은색으로 열리고, 표준색은 "Standard: ..." 글과 색 단추 아래 점으로 알린다(`null`이면 표시 없음). 표준색이 아니면 Concept 문구가 나온다.
+- 3D: `static/models/plates/<품번>.bin` 161종(gzip, 크기를 같은 값으로 맞춘 모양 데이터, 실제 치수 없음). 읽는 법은 `js/viewer3d.js`의 `load`. 없는 33종은 모양이나 치수를 확인하기 전이다. 그 품번의 창에는 "3D view in preparation"이 나온다.
 - three.js 0.188.0·three-mesh-bvh 0.10.1은 `base.html`의 importmap(jsdelivr)에서 받는다. 단일 파일에서는 `inline.py`가 3D를 빼고 색만 남긴다.
 - 느린 기기는 `plate.js`의 `cost()`가 한 장 계산 시간을 재서 해상도와 표본을 낮춘다. 3D를 못 여는 기기는 정지 그림과 안내 문구.
 
@@ -75,3 +75,12 @@ Complation→Compression, Calvanium→Calvarium, Retactor→Retractor. 근거는
 - `static/img/motion/`: `h` = 고해상도 화면(2560x1133, 마지막 장면만 3840x1700, 96장), `f` = 일반 화면(1600x708, 96장), `m` = 휴대폰(1200x531, 49장). 셋 다 투명 WebP이고 위아래 빈 여백은 잘라 두었다.
 - 방문자는 한 벌만 받는다. 그려지는 폭이 1700픽셀을 넘고 회선이 느리지 않으면 `h`, 창 폭 760 이하면 `m`, 나머지는 `f`(`catalog.js`).
 - 큰 그림은 그리는 순간에 풀면 끊긴다. `pick()`이 앞으로 쓸 몇 장을 미리 풀어 두고 지난 것은 버린다.
+
+## 11. 본 화면의 두 방식: 넘김과 스크롤 (2026-12-31)
+- 위쪽 막대의 `넘김`·`스크롤` 단추로 고른다. 처음 온 방문자는 넘김이고, 고른 방식은 브라우저에 저장된다(`localStorage`의 `osteofit.page` = `pages`/`scroll`).
+- 넘김: `html.pg`일 때만. `main`이 가로 틀이고 `.ch` 하나가 한 화면이다(8개). 메뉴·아래 막대·좌우 화살표·밀기로 넘긴다. 제품군 안의 묶음 목록(`.gidx`)은 `js/chapters.js`가 만든다.
+- 스크롤: 예전 한 장짜리 페이지. 구역 순서와 메뉴도 예전 그대로다. Complete Sets(`#sets`)는 스크롤에서는 첫 구역 묶음 끝, 넘김에서는 Packaging 화면에 놓이도록 `arrange()`가 옮긴다.
+- 메뉴에서 `.one`은 스크롤에서만, `.turned`는 넘김에서만 보인다. `#system`, `#sets`, `#packaging` 같은 예전 주소는 두 방식에서 모두 열린다.
+- 스크립트가 없거나 인쇄할 때는 항상 한 장짜리다(`css/chapters.css`의 넘김 규칙은 `@media screen` 안에만 둔다).
+- 그림 칸 제목 높이: `.set`의 그림 위 여백은 `--pad` 하나로 정한다. 꽉 찬 그림(`.full`)은 그만큼 높아서 옆 칸과 제목 줄이 맞는다.
+- 회귀 방지: `tests/test_chapters.py`.

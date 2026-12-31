@@ -37,7 +37,7 @@
   /* ---- zoom modal: one button per view, dimension drawings, set images ------- */
   var modal=document.getElementById('modal'),mi=document.getElementById('mi'),mv=document.getElementById('mv'),
       mx=document.getElementById('mx'),main=document.querySelector('main'),last=null,
-      behind=[].slice.call(document.querySelectorAll('.top, main, footer'));
+      behind=[].slice.call(document.querySelectorAll('.top, main, .turn, footer'));
   function setBehind(on){behind.forEach(function(el){el.inert=on})}
   function show(v){mi.width=v.w; mi.height=v.h; mi.src=v.f||v.c}
   function openM(title,sub,views,svg){   /* svg: a dimension drawing, shown before the views */
@@ -169,8 +169,6 @@
     hits.textContent=term?n+'건':'';
   }
   q.addEventListener('input',run);
-  var h=location.hash.replace('#','');
-  if(h&&/^[a-z]+$/.test(h)&&document.getElementById(h)){setTimeout(function(){document.getElementById(h).scrollIntoView()},0)}
   run();
 })();
 

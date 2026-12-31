@@ -7,7 +7,7 @@ from PIL import Image
 from tests.conftest import TEMPLATE
 from tools import config
 
-SECTIONS = ["system", "placement", "sets", "micro", "mid", "mini", "maxi", "anchor", "instruments", "packaging"]
+SECTIONS = ["overview", "system", "placement", "sets", "micro", "mid", "mini", "maxi", "anchor", "instruments", "range", "packaging"]
 
 
 @pytest.fixture(scope="module")

@@ -405,3 +405,9 @@ body.q .pidx,body.q #placement,body.q #packaging{display:none}
   .hero .over{font-size:10px;letter-spacing:.14em;white-space:nowrap}.hero .over::before,.hero .over::after{display:none}
   .hero.play .mo{width:100vw;aspect-ratio:16/11}
 }
+
+/* picture tiles: names in one row start at the same height, also beside pictures that fill their tile to the edge */
+.set{--pad:24px;justify-content:flex-start}
+.set.tall.full img{height:calc(min(34vw,400px) + var(--pad))}
+@media (max-width:980px){.set.tall.full img{height:calc(52vw + var(--pad))}}
+@media (max-width:560px){.set{--pad:14px}}

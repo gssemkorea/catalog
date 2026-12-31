@@ -5,7 +5,7 @@
   var pm=document.getElementById('pm'); if(!pm)return;
   var COLORS=[['silver','Silver','#c4c4c1'],['gold','Gold','#d9c06a'],['green','Green','#4fae97'],['blue','Blue','#6c6db8']],   /* screen colours, not measured values */
       CAN3D=location.protocol!=='file:'&&!!window.DecompressionStream&&!!window.WebGL2RenderingContext,
-      behind=[].slice.call(document.querySelectorAll('.top, main, footer')),
+      behind=[].slice.call(document.querySelectorAll('.top, main, .turn, footer')),
       part='', views=[], view=0, color=0, big=false, v3=null, run=0, slow=false, last=null, down=null, files={};
 
   function tint(l){return color&&l!=='Packed'?'url(#pm-'+COLORS[color][0]+')':'none'}
@@ -43,7 +43,7 @@
     for(var k=0;k<12&&best>28&&!(k>2&&best>90);k++){var t=performance.now(); v3.fast(); gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px); best=Math.min(best,performance.now()-t)}
     return best;
   }
-  function press(){[].forEach.call($('v').children,function(b,i){b.setAttribute('aria-pressed',i===view)})}
+  function press(){[].forEach.call($('v').querySelectorAll('button'),function(b,i){b.setAttribute('aria-pressed',i===view)})}
   function tile(i,label,pic){
     var b=document.createElement('button'); b.type='button'; b.append(pic,label);
     b.onclick=function(){if(view!==i){view=i; press(); stage()}}; return b;
@@ -54,7 +54,8 @@
       var s=document.createElement('span'); s.innerHTML='<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20 5l13 7.5v15L20 35 7 27.5v-15zM7 12.5L20 20l13-7.5M20 20v15"/></svg>';
       t.push(tile(views.length,'3D',s.firstChild));
     }
-    $('v').replaceChildren.apply($('v'),t.length>1?t:[]); press();
+    var soon=CAN3D&&CAT.v&&!P[part].m;
+    $('v').replaceChildren.apply($('v'),t.length>1?t:[]); if(soon)$('v').append(note('3D view in preparation')); press();
   }
   function paint(i){
     var std=P[part].c, k=COLORS[i][0]; color=i;
@@ -64,6 +65,11 @@
     [].forEach.call($('v').querySelectorAll('img'),function(im,j){im.style.filter=tint(views[j].l)});
     var im=$('st').querySelector('img'); if(im)im.style.filter=tint((views[view]||views[0]).l);
     if(v3)v3.metal(i?COLORS[i][2]:null);
+  }
+  function standard(){                                                                         /* names the real finish before a colour is chosen */
+    var i=COLORS.findIndex(function(c){return c[0]===P[part].c});
+    $('std').textContent=i<0?'':'Standard: '+COLORS[i][1]+(i?'':' (not anodized)');
+    [].forEach.call($('sw').children,function(b,j){b.classList.toggle('std',j===i); b.setAttribute('aria-label',COLORS[j][1]+(j===i?', standard':''))});
   }
   function size(on){big=on; pm.classList.toggle('big',on); $('big').textContent=on?'Smaller':'Enlarge'}
   function close(){
@@ -93,6 +99,6 @@
     if(!P[p]||!vs)return false;
     part=p; views=vs; view=0; last=document.activeElement; size(false);
     $('t').textContent=p; $('s').textContent=sub; pm.classList.add('open'); behind.forEach(function(e){e.inert=true});
-    tiles(); paint(0); stage(); $('x').focus({focusVisible:false}); pm.firstElementChild.scrollTop=0; return true;
+    tiles(); standard(); paint(0); stage(); $('x').focus({focusVisible:false}); pm.firstElementChild.scrollTop=0; return true;
   };
 })();

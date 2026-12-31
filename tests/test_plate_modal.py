@@ -38,6 +38,17 @@ def test_model_files_match_the_list(cat):
         assert ("m" in e) == (part in with_model) == ("a" in e), part
 
 
+def test_every_thickness_of_a_mini_plate_has_a_model_except_the_estimated_lengths():
+    without = {p for p, e in PLATES.items() if p.startswith("206") and "az" not in e}
+    assert without == {"206-1090", "206-1091"}
+    assert all("az" in PLATES[p] for p in ("120-1005", "200-0002", "200-0004", "200-2002", "200-2004"))
+
+
+def test_window_names_the_standard_colour_before_it_is_chosen(html):
+    assert "'Standard: '" in JS and 'id="pm-std"' in html
+    assert "3D view in preparation" in JS
+
+
 def test_model_files_are_complete():
     """Header (vertices, triangles) and three byte planes per number, as static/js/viewer3d.js reads them."""
     for f in MODELS.glob("*.bin"):

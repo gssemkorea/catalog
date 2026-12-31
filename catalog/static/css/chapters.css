@@ -1,0 +1,76 @@
+/* One product line per screen, turned sideways (js/chapters.js). html.pg is set by the page script unless the visitor chose
+   the single long page; without script and on paper the catalog is always the long page. */
+.turn,.gidx,.turned{display:none}
+@media screen{
+.view.mode{margin-left:auto}.view.mode+.view{margin-left:0}.view button{white-space:nowrap}.brand,.tbtn{flex:none}
+.pg .one{display:none!important}
+.pg body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.pg .top{position:relative;flex:none;top:0;padding-top:env(safe-area-inset-top,0px)}
+.pg main{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.pg main::-webkit-scrollbar{display:none}
+.pg .ch{position:relative;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;outline:0}
+.pg [id]{scroll-margin-top:20px}.pg .ch,.pg .sets{scroll-margin:0}.pg .dimz{scroll-margin:24px 0}
+.pg .empty{flex:0 0 100%}
+.pg body>footer{display:none}                                      /* chapters.js puts it at the end of the screen being shown */
+
+/* menu: the current product line is underlined */
+.pg .top .wrap{max-width:none;padding-block:0;min-height:56px}
+.pg .top nav{align-self:stretch;gap:0;scrollbar-width:none}.pg .top nav::-webkit-scrollbar{display:none}
+.pg .top nav a:not(.one){display:flex;align-items:center;padding:0 clamp(7px,.85vw,13px);border:0;box-shadow:inset 0 0 0 var(--fg);transition:color .2s,box-shadow .2s;white-space:nowrap}
+.pg .top nav a[aria-current=true]{color:var(--fg);font-weight:600;box-shadow:inset 0 -3px 0 var(--fg)}
+.pg .top nav a:focus-visible{outline-offset:-4px}
+
+/* previous / next */
+.pg .turn{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:calc(48px + env(safe-area-inset-bottom,0px));padding:0 24px env(safe-area-inset-bottom,0px);border-top:1px solid var(--line-soft);background:var(--bg)}
+.turn button{display:flex;align-items:center;gap:10px;height:100%;min-width:0;padding:0;border:0;background:none;color:var(--fg-2);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer;justify-self:start}
+.turn #nx{justify-self:end}.turn button:hover{color:var(--fg)}.turn button:disabled{visibility:hidden}
+.turn #pv::before,.turn #nx::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+.turn #nx::after{transform:rotate(225deg)}
+.turn span{font:500 12.5px var(--mono);color:var(--fg)}
+
+/* first screen: room for the bar below */
+.pg .hero-set,.pg .hero .mo{width:min(100%,1320px,max(560px,calc((100svh - 500px)*2.26)))}
+
+/* a product line: lower banner, list of its groups on the left */
+.pg .family{scroll-margin:0}
+.pg .band{min-height:252px;border-top:0}
+.pg .band .band-in{padding-block:24px}
+.pg .band .band-img{height:100%;padding:18px 0}
+.pg .band-n{display:none}.pg .band-in{grid-template-columns:auto 1fr}
+.pg .idx{font-size:clamp(56px,7vw,104px)}.pg .band h2{font-size:clamp(28px,3.7vw,52px);max-width:13ch}
+.pg .family .wrap{padding-block:32px 64px;display:grid;grid-template-columns:212px minmax(0,1fr);column-gap:40px}
+.pg .family .wrap>*{grid-column:2}
+.pg .family .wrap>.gidx{grid-column:1;grid-row:1/span 50;align-self:start;position:sticky;top:24px;display:block}
+.gidx a{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-soft);font-size:13px;line-height:1.4;letter-spacing:0;text-transform:none;color:var(--fg-2)}
+.gidx a:hover{color:var(--fg);border-color:var(--fg)}.gidx i{font:400 12px/1.5 var(--mono);color:var(--fg-3)}
+
+/* searching: one list over all product lines, as before */
+.pg body.q main{display:block;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;padding-top:0}
+.pg body.q .ch{overflow:visible}.pg body.q .ch:not(.has),.pg body.q .gidx{display:none}
+.pg body.q .family .wrap{display:block;padding-block:28px}
+.pg body.q .turn{display:none}.pg body.q .top nav a{box-shadow:none;font-weight:inherit;color:var(--fg-2)}
+
+@media (prefers-reduced-motion:no-preference){.pg .ch.in{animation:chin .35s ease-out}@keyframes chin{from{opacity:.001}to{opacity:1}}}
+@media (max-width:1180px){
+  .pg .family .wrap{display:block;padding-top:0}
+  .pg .family .wrap>.gidx{display:flex;gap:20px;top:0;z-index:5;margin:0 -28px 26px;padding:0 28px;overflow-x:auto;overscroll-behavior-x:contain;flex-wrap:nowrap;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line-soft)}
+  .gidx::-webkit-scrollbar{display:none}
+  .gidx a{flex:none;padding:12px 0;border:0;white-space:nowrap}
+  .pg .group{scroll-margin-top:64px}.pg .dimz{scroll-margin-top:76px}
+}
+@media (max-width:1280px){                                          /* two rows: tools, then the menu with the page switch */
+  .top .wrap{flex-wrap:wrap;gap:0 14px;padding-block:8px 0}
+  .top nav{order:8;flex:1 1 0;min-width:calc(100% - 130px);height:40px;align-items:center;flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .top nav::-webkit-scrollbar{display:none}
+  .top .view{order:2;margin-left:auto!important}.top .tbtn{order:3}.top .search{order:4;flex:1 1 90px;max-width:none}
+  .top .view.mode{order:9}
+  html:not(.pg) [id]{scroll-margin-top:104px}
+  .pg .top .wrap{padding-top:8px}.pg .top nav{margin-left:-7px;align-items:stretch}
+}
+@media (max-width:560px){
+  .top .brand span{display:none}.top .wrap{gap:0 8px}.view button{padding:6px 7px;letter-spacing:0}.top nav{min-width:calc(100% - 92px)}
+  .pg .family .wrap>.gidx{margin-inline:-16px;padding-inline:16px}
+  .pg .band{min-height:270px}.pg .band .band-img{height:58%;padding:14px 16px 0}
+  .pg .turn{padding-inline:16px}.turn button{font-size:13px}
+}
+}
