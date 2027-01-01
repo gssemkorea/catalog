@@ -128,10 +128,11 @@ def test_system_figures_use_the_render_layout(html):
     assert len(figs) == 5 and all(c.split()[1:] == ["rf"] for c in figs), figs
 
 
-def test_scale_bar_text_matches_the_bar(html):
-    for z in re.findall(r'<button type="button" class="zoom"(?:(?!</button>).)*class="sbar"(?:(?!</button>).)*</button>', html, re.S):
-        bar = re.search(r'class="sbar"[^>]*><i>([^<]*)</i>', z)[1]
-        assert re.findall(r"scale bar = (\d mm)", z) and set(re.findall(r"scale bar = (\d mm)", z)) == {bar}
+def test_screw_pictures_carry_no_scale_bar(html):
+    """A lone "2 mm" under a Ø2.0 screw reads as a dimension of the product; sizes belong in the part table."""
+    css = (config.STATIC / "css" / "catalog.css").read_text(encoding="utf-8")
+    js = (config.STATIC / "js" / "catalog.js").read_text(encoding="utf-8")
+    assert "sbar" not in html + css + js and "scale bar" not in html and "기준)" not in html
 
 
 def test_required_notices_are_on_the_page(html):

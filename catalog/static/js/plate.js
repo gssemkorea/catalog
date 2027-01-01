@@ -117,6 +117,7 @@
       var b=document.createElement('button'); b.type='button'; b.textContent=s.n; b.title=s.p; b.setAttribute('aria-pressed',s.p===p);
       b.onclick=function(){if(s.p!==part)s.go((views[view]||{l:'3D'}).l)}; return b;
     }));
+    var w=window.plateSpot&&plateSpot(p); $('w').replaceChildren.apply($('w'),w?[w]:[]);           /* where it sits on the skull: position.js */
     tiles(); if(plate){standard(); paint(0)} stage();
     if(on)$('z').querySelector('[aria-pressed=true]').focus({preventScroll:true}); else{$('x').focus({focusVisible:false}); pm.firstElementChild.scrollTop=0}
   };

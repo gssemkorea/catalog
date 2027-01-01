@@ -55,6 +55,7 @@
     var it=from&&from.classList.contains('item')&&from.dataset.r===part?from:document.querySelector('.item[data-r="'+part+'"]');
     if(!it)return ''; var d=it.cells?it.cells[0]:(it.querySelector('.desc')||it.querySelector('.vd')); return d?d.textContent:'';
   }
+  window.partText=describe;                                              /* position.js */
   function dimension(part){                                              /* the drawing of an anchor screw */
     var g=document.querySelector('.dimz .dimv[data-dim="'+part+'"]'); if(!g)return null;
     g=g.cloneNode(true); g.removeAttribute('hidden');
@@ -82,7 +83,7 @@
     var d=e.target.closest('.dimz'); if(d){product(d.dataset.title,d.dataset.sub||''); return;}
     var s=e.target.closest('.set');
     if(s){var i=S[s.dataset.set]; openM(s.dataset.title,s.dataset.sub,{f:i.f||s.querySelector('img').src,w:i.w,h:i.h}); return;}
-    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r]');
+    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r], .pt[data-r]');
     if(p&&p.closest('.dimg'))pickAnchor(p,true);
     if(p) openPart(p);
   });
@@ -120,13 +121,13 @@
     var part=z.dataset.r, keep=im.cloneNode();
     g.querySelector('.parts').addEventListener('mouseleave',function(){
       if(z.dataset.r===part)return;
-      var b=z.querySelector('.sbar'); z.dataset.r=part; if(b)b.style.visibility='';
+      z.dataset.r=part;
       ['srcset','src','width','height'].forEach(function(k){if(keep.hasAttribute(k))im.setAttribute(k,keep.getAttribute(k))});
     });
     g.addEventListener('mouseover',function(e){
       var t=e.target.closest('tr[data-r]'); if(!t||z.dataset.r===t.dataset.r)return;
-      var v=R[t.dataset.r][0], b=z.querySelector('.sbar');
-      z.dataset.r=t.dataset.r; im.srcset=''; im.src=v.c; im.width=v.w; im.height=v.h; if(b)b.style.visibility='hidden';
+      var v=R[t.dataset.r][0];
+      z.dataset.r=t.dataset.r; im.srcset=''; im.src=v.c; im.width=v.w; im.height=v.h;
     });
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape')closeM()});

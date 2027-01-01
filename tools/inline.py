@@ -63,9 +63,6 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     # the first-screen motion is too heavy for one file: the still picture stays
     html = re.sub(r'<script type="application/json" id="motion">.*?</script>\s*<script>.*?</script>', "", html, flags=re.S)
 
-    # the video stays a separate file, so the single file does not offer it
-    html = re.sub(r'\s*<a class="mo-dl"[^>]*>.*?</a>', "", html, flags=re.S)
-
     # part map: one re-encoded data URI per part
     cat_m = re.search(r"<script>window\.CAT=(\{.*?\})</script>", html, re.S)
     cat = json.loads(cat_m.group(1))
@@ -77,6 +74,8 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     for s in cat["s"].values():
         s["f"] = None  # modal reuses the <img> of the tile
     cat.pop("v", None)
+    m = cat["m"]["R"]                       # plates in position: the one view that is already in the page
+    cat["m"] = {"R": {"plates": m["plates"], **{k: {**m[k], "f": None} for k in ("bone", "anod")}}}
     cat["p"] = {part: p for part, p in cat.get("p", {}).items() if "c" in p}  # plates: the colour choice stays
     for p in cat["p"].values():
         p.pop("m", None)

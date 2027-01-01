@@ -37,9 +37,16 @@ LAYERS = [
     (BASE / "색띠_커터금색_270101" / "그림" / "사선", {"": "Angle"}),                         # coloured bands of 222-0016, 222-3010, 222-3013
     (BASE / "색띠_커터금색_270101" / "그림" / "정면", {"": "Front"}),
     (BASE / "색띠_커터금색_270101" / "그림" / "포장", {"": "Packed"}),                        # 222-1030 with golden grips
+    (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "사선", {"": "Angle"}),                 # boss plates 200-40xx, 200-41xx: scalloped slot
+    (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "정면", {"": "Front"}),
+    (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "옆", {"": "Side"}),
 ]
 # Folders of <set>-1000.webp and <set>-2200.webp over the ones in BASE.
-SET_LAYERS = [SCREWS / "배너정면_webp"]
+SET_LAYERS = [SCREWS / "배너정면_webp", BASE / "보스홀_두개골_270101" / "소개두개골_webp"]  # banners, skull of the introduction
+
+# "Plates in position": for each side (R, L) the skull (bone) and, from the same camera, only its plates (silver, anod);
+# position.json lists the plates: p = product, b = box, c = a point on the plate, in parts of the picture.
+POSITION = BASE / "보스홀_두개골_270101" / "위치도_webp"
 
 # The four pieces of the trocar set share one part number; file names must be ASCII (tools/freeze.py).
 PIECES = {"222-1038|1캐뉼라": "222-1038|cannula", "222-1038|2드릴가이드": "222-1038|drill-guide",
@@ -47,8 +54,7 @@ PIECES = {"222-1038|1캐뉼라": "222-1038|cannula", "222-1038|2드릴가이드"
 
 # Set renders the templates use (_sections.html, catalog.html).
 SETS = ["hero", "explode", "covered", "case", "disk", "laid", "inst", "anchor", "oas",
-        "sk_main", "sk_right", "sk_frost", "sk_mid", "sk_mesh",
-        "withskull", "pouch", "traypouch", "fan", "shaft", "fans",
+        "sk_main", "withskull", "pouch", "traypouch", "fan", "shaft", "fans",
         "b_micro", "b_mid", "b_mini", "b_maxi", "b_anchor", "b_inst",
         "bg_micro", "bg_mid", "bg_mini", "bg_maxi", "bg_anchor", "bg_inst"]
 
@@ -120,10 +126,16 @@ def build() -> tuple[dict, dict[str, Path]]:
         return out
 
     parts, sets = collect()
-    data: dict = {"parts": {}, "sets": {}}
+    data: dict = {"parts": {}, "sets": {}, "position": {}}
     for part, views in parts.items():
         data["parts"][part] = [{"l": v["l"], "cw": v["cw"], "fw": v["fw"], "w": v["w"], "h": v["h"],
                                 **{k: url(v[k], "render", f"{part}_{v['l'].lower()}-{k}") for k in "cf"}} for v in views]
+    for side, plates in json.loads((POSITION / "position.json").read_text(encoding="utf-8")).items():
+        data["position"][side] = {"plates": plates}
+        for layer in ("bone", "silver", "anod"):
+            src = POSITION / f"{side}_{layer}.webp"
+            with Image.open(src) as im:
+                data["position"][side][layer] = {"f": url(src, "position", f"{side}-{layer}"), "w": im.width, "h": im.height}
     for key, files in sets.items():
         with Image.open(files["1000"]) as a, Image.open(files["2200"]) as b:
             data["sets"][key] = {"s": url(files["1000"], "set", f"{key}-s"), "sw": a.width,
@@ -140,6 +152,7 @@ def changes(old: dict, new: dict) -> list[str]:
             if a.get(label) != b.get(label):
                 what = "added" if label not in a else "removed" if label not in b else "moved" if a[label][1] == b[label][1] else "replaced"
                 out.append(f"{part} {label} {what}")
+    out += [f"position {k}" for k in new["position"] if old.get("position", {}).get(k) != new["position"][k]]
     return out + [f"set {k}" for k in sorted(old["sets"].keys() | new["sets"].keys()) if old["sets"].get(k) != new["sets"].get(k)]
 
 
@@ -161,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(src, out)
     config.RENDERS.write_text(json.dumps(data, ensure_ascii=False, indent=0, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-    for folder in ("render", "set"):
+    for folder in ("render", "set", "position"):
         for f in (config.OUT / folder).glob("*.webp"):
             if f.relative_to(config.STATIC).as_posix() not in copies:
                 f.unlink()
