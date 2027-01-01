@@ -40,6 +40,7 @@ LAYERS = [
     (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "사선", {"": "Angle"}),                 # boss plates 200-40xx, 200-41xx: scalloped slot
     (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "정면", {"": "Front"}),
     (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "옆", {"": "Side"}),
+    (BASE / "보스홀_두개골_270101" / "포장_보스10" / "카탈로그규격_webp", {"": "Packed"}),
 ]
 # Folders of <set>-1000.webp and <set>-2200.webp over the ones in BASE.
 SET_LAYERS = [SCREWS / "배너정면_webp", BASE / "보스홀_두개골_270101" / "소개두개골_webp"]  # banners, skull of the introduction

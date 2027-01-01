@@ -17,7 +17,7 @@
 - 플레이트를 누르면 `templates/_plate_modal.html` 창이 열린다(`js/plate.js`, `css/plate.css`). 2027-01-01부터 모든 제품이 같은 창을 쓴다(14번).
 - 색: 원 4개(Silver 기본·Gold·Green·Blue). 정지 그림은 SVG 필터(`#pm-gold` 등, 밝기별 색 표), 3D는 금속 색을 바꾼다. 화면용 색이며 실물 측정값이 아니다.
 - `static/models/plates.json`: `std` = 품번의 표준 마감(`silver` = 양극산화 안 함, `null` = 표시 없음), `az` = 3D 첫 방위(3D 파일이 있을 때만). 창은 은색으로 열리고, 표준색은 "Standard: ..." 글과 색 단추 아래 점으로 알린다. 표준색이 아니면 Concept 문구가 나온다.
-- 3D: `static/models/plates/<품번>.bin` 161종(gzip, 크기를 같은 값으로 맞춘 모양 데이터, 실제 치수 없음). 읽는 법은 `js/viewer3d.js`의 `load`. 파일이 없는 33종의 창에는 "3D view in preparation"이 나온다.
+- 3D: `static/models/plates/<품번>.bin` 171종(gzip, 크기를 같은 값으로 맞춘 모양 데이터, 실제 치수 없음). 읽는 법은 `js/viewer3d.js`의 `load`. 파일이 없는 23종의 창에는 "3D view in preparation"이 나온다.
 - three.js 0.188.0·three-mesh-bvh 0.10.1은 `base.html`의 importmap(jsdelivr)에서 받는다. 단일 파일에서는 `inline.py`가 3D를 빼고 색만 남긴다.
 - 느린 기기는 `plate.js`의 `cost()`가 한 장 계산 시간을 재서 해상도와 표본을 낮춘다. 3D를 못 여는 기기는 정지 그림과 안내 문구.
 

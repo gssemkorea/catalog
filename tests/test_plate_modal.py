@@ -45,6 +45,11 @@ def test_every_thickness_of_a_mini_plate_has_a_model_except_the_estimated_length
     assert all("az" in PLATES[p] for p in ("120-1005", "200-0002", "200-0004", "200-2002", "200-2004"))
 
 
+def test_every_boss_plate_has_a_model_with_the_rounded_slot():
+    boss = [f"200-4{h}{t:02d}" for h in "01" for t in (0, 5, 10, 15, 20)]
+    assert all("az" in PLATES[p] and (MODELS / f"{p}.bin").exists() for p in boss)
+
+
 def test_window_names_the_standard_colour_before_it_is_chosen(html):
     assert "'Standard: '" in JS and 'id="pm-std"' in html
     assert "3D view in preparation" in JS
