@@ -1,12 +1,14 @@
 /* Osteo-Fit CMF catalog — zoom inside one picture: wheel, pinch, double click, buttons, keys.
-   picZoom(view, alt) returns the element. view = {c: small file, f: large file, w, h}. */
+   picZoom(view, alt) returns the element. view = {c: small file, f: large file, w, h} or {svg: drawing, w, h}. */
 window.picZoom=function(v,alt){
-  var box=document.createElement('div'), im=new Image(), tip=document.createElement('p'), bar=document.createElement('div'),
+  var box=document.createElement('div'), im=v.svg||new Image(), tip=document.createElement('p'), bar=document.createElement('div'),
       s=1, x=0, y=0, at={};
   box.className='zm'; box.tabIndex=0; box.setAttribute('role','group'); box.setAttribute('aria-label',alt+', zoom');
-  im.alt=alt; im.width=v.w; im.height=v.h; im.draggable=false; im.decoding='async';
-  if(v.f&&v.c&&v.f!==v.c){im.style.backgroundImage='url("'+v.c+'")'; im.onload=function(){im.style.backgroundImage=''}}   /* the small file fills in while the large one loads */
-  im.src=v.f||v.c;
+  if(!v.svg){
+    im.alt=alt; im.width=v.w; im.height=v.h; im.draggable=false; im.decoding='async';
+    if(v.f&&v.c&&v.f!==v.c){im.style.backgroundImage='url("'+v.c+'")'; im.onload=function(){im.style.backgroundImage=''}}   /* the small file fills in while the large one loads */
+    im.src=v.f||v.c;
+  }
   tip.textContent=matchMedia('(pointer:coarse)').matches?'Pinch to zoom, drag to move':'Scroll to zoom, drag to move';
   bar.className='zm-b';
   [['−','Zoom out',function(){by(1/1.6)}],['+','Zoom in',function(){by(1.6)}],['Reset','Reset zoom',function(){to(1,0,0)}]].forEach(function(b){
@@ -15,7 +17,7 @@ window.picZoom=function(v,alt){
   box.append(im,tip,bar);
 
   function max(){                                                      /* a little past one picture pixel per screen pixel */
-    var c=getComputedStyle(im), w=im.clientWidth-(parseFloat(c.paddingLeft)||0)*2, h=im.clientHeight-(parseFloat(c.paddingTop)||0)*2;   /* no style yet before it is on the page */
+    var c=getComputedStyle(im), w=box.clientWidth-(parseFloat(c.paddingLeft)||0)*2, h=box.clientHeight-(parseFloat(c.paddingTop)||0)*2;   /* no style yet before it is on the page */
     return Math.max(3,1.4*v.w/Math.max(1,Math.min(w,h*v.w/v.h))/(window.devicePixelRatio||1));
   }
   function to(k,nx,ny){

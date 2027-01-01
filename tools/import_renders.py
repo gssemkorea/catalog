@@ -34,6 +34,9 @@ LAYERS = [
     (BASE / "작업자료" / "좌우짝_261231" / "본렌더", {"": "Angle"}),                          # left/right pairs, same frame
     (BASE / "아노다이징_3D_261231" / "렌더" / "정면_160-405xL", {"": "Front"}),               # long square plates
     (config.WORKSPACE / "product_blueprint_J사본" / "68_전품번_1개입포장_20261231" / "카탈로그규격_webp", {"": "Packed"}),
+    (BASE / "색띠_커터금색_270101" / "그림" / "사선", {"": "Angle"}),                         # coloured bands of 222-0016, 222-3010, 222-3013
+    (BASE / "색띠_커터금색_270101" / "그림" / "정면", {"": "Front"}),
+    (BASE / "색띠_커터금색_270101" / "그림" / "포장", {"": "Packed"}),                        # 222-1030 with golden grips
 ]
 # Folders of <set>-1000.webp and <set>-2200.webp over the ones in BASE.
 SET_LAYERS = [SCREWS / "배너정면_webp"]

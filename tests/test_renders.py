@@ -74,7 +74,8 @@ def test_sections_are_in_the_approved_order(html):
         assert f'id="{target}"' in html, target
 
 
-ANCHOR_HEADS = {"GS1": ("2.4", "1.7"), "GS2": ("2.7", "2.52"), "GS3": ("2.7", "2.6"), "GS4": ("2.5", "2.2")}
+# from the product drawing, mm: width, height. GS4 is the width across the flats of its hexagon
+ANCHOR_HEADS = {"GS1": ("2.48", "2.15"), "GS2": ("2.98", "2.52"), "GS3": ("2.98", "2.6"), "GS4": ("2.48", "2.3")}
 
 
 def anchor_groups(html):
@@ -107,6 +108,18 @@ def test_anchor_drawings_carry_the_catalog_values_of_their_own_model(html, rende
             assert side["f"] in svg, part
             n += 1
     assert n == 31
+
+
+def test_only_the_hexagon_of_gs4_is_measured_across_its_flats(html):
+    """The front picture of GS4 shows the corners, so its width stands on a small top view instead."""
+    for g in anchor_groups(html):
+        for part, svg in re.findall(r'<svg [^>]*data-dim="([^"]+)"[^>]*>(.*?)</svg>', g, re.S):
+            hexa = re.search(r'<path class="hx" d="M([^"]+)Z"', svg)
+            assert bool(hexa) == ("GS4" in part) == ("across flats" in svg), part
+            if hexa:
+                pts = [tuple(map(float, p.split())) for p in hexa[1].split("L")]
+                xs, ys = zip(*pts)
+                assert len(pts) == 6 and (max(xs) - min(xs)) / (max(ys) - min(ys)) == pytest.approx(2 / 3 ** .5, abs=.01)
 
 
 def test_system_figures_use_the_render_layout(html):
@@ -154,3 +167,25 @@ def test_first_screen_shows_the_opened_set_and_it_is_not_repeated(html, renders)
     body = html.replace(re.search(r"<script>window\.CAT=.*?</script>", html, re.S)[0], "")
     assert new in first and old not in first
     assert body.count(new) == 1 and old in body.split('id="packaging"')[1]
+
+
+def _coloured(view, test):
+    """Share of the visible pixels whose (r, g, b) passes the test."""
+    with Image.open(config.STATIC / view["f"]) as im:
+        px = [c for c in im.convert("RGBA").resize((400, max(20, 400 * im.height // im.width))).get_flattened_data() if c[3] > 200]
+    return sum(test(*c[:3]) for c in px) / len(px)
+
+
+@pytest.mark.parametrize("part, test", [
+    ("222-0016", lambda r, g, b: r > g + 60 and r > b + 60),       # red band, as in the packed picture
+    ("222-3013", lambda r, g, b: r > g + 60 and r > b + 60),
+    ("222-3010", lambda r, g, b: r > b + 50 and g > b + 25)])      # yellow
+def test_colour_bands_are_on_the_angle_and_the_front_picture(renders, part, test):
+    for v in renders["parts"][part]:
+        if v["l"] in ("Angle", "Front"):
+            assert .005 < _coloured(v, test) < .08, (part, v["l"])
+
+
+def test_the_packed_cutter_has_golden_grips_like_its_angle_picture(renders):
+    for v in renders["parts"]["222-1030"]:
+        assert _coloured(v, lambda r, g, b: r > b + 30 and g > b + 15) > .01, v["l"]

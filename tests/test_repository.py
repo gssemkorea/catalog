@@ -18,9 +18,7 @@ def _tracked():
 
 
 def test_every_picture_in_the_repository_is_on_a_page(client):
-    shown = set()
-    for page in ("/", "/3d"):
-        shown |= set(re.findall(r"static/(img/[A-Za-z0-9_./-]+)", client.get(page).get_data(as_text=True)))
+    shown = set(re.findall(r"static/(img/[A-Za-z0-9_./-]+)", client.get("/").get_data(as_text=True)))
     unused = [f for f in _tracked() if f.lower().endswith(PICTURES) and f.removeprefix("catalog/static/") not in shown]
     assert not unused, (len(unused), unused[:10])
 

@@ -18,8 +18,7 @@ from tools import config  # noqa: E402
 from catalog import create_app  # noqa: E402
 
 # route -> file under <out>; every page sits at the root so relative static/ paths work.
-# GitHub Pages serves /3d from 3d.html.
-PAGES = {"/": "index.html", "/3d": "3d.html"}
+PAGES = {"/": "index.html"}
 
 STATIC_REF = re.compile(r"""(?<![\w/])static/([A-Za-z0-9_./@-]+?)(?:\?v=[0-9a-f]+)?(?=["')\s,])""")
 

@@ -77,7 +77,8 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     for s in cat["s"].values():
         s["f"] = None  # modal reuses the <img> of the tile
     cat.pop("v", None)
-    for p in cat.get("p", {}).values():
+    cat["p"] = {part: p for part, p in cat.get("p", {}).items() if "c" in p}  # plates: the colour choice stays
+    for p in cat["p"].values():
         p.pop("m", None)
         p.pop("a", None)
     cat_json = json.dumps(cat, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")

@@ -31,6 +31,11 @@ def plates() -> dict:
     return current_app.extensions["plates"]
 
 
+def spins() -> list[str]:
+    """Screws and anchors with a file of turning pictures (static/spin/<part>.bin)."""
+    return sorted(f.stem for f in (Path(current_app.static_folder) / "spin").glob("*.bin"))
+
+
 def view(part: str, label: str) -> dict:
     return next(v for v in renders()["parts"][part] if v["l"] == label)
 

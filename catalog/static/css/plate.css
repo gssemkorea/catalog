@@ -1,19 +1,21 @@
-/* plate window: picture or 3D on the left, colour choice on the right */
+/* product window: picture or 3D on the left; name, colour (plates) and sizes (screws) on the right */
 .pm{--pm-tile:#0e0e0e;position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px 24px;background:rgba(0,0,0,.66)}
 :root[data-theme=light] .pm{--pm-tile:#f4f4f1;background:rgba(30,30,28,.42)}
 .pm.open{display:flex}
 .pm button{font:inherit;color:inherit;cursor:pointer}
 .pm :focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .pm-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.38);width:min(920px,100%);max-height:100%;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;padding:20px}
-.pm.big .pm-box{width:min(1240px,100%)}
 @media (prefers-reduced-motion:no-preference){.pm.open .pm-box{animation:pm-in .2s cubic-bezier(.2,.7,.2,1)}@keyframes pm-in{from{opacity:0;transform:translateY(10px)}}}
-.pm-st{height:clamp(220px,calc(100vh - 190px),440px);position:relative;border-radius:12px;background:var(--pm-tile);overflow:hidden}
-.pm.big .pm-st{height:clamp(220px,calc(100vh - 190px),860px)}
-.pm-st img{width:100%;height:100%;object-fit:contain;padding:36px;display:block}
-.pm-st canvas{display:block;cursor:grab}.pm-st canvas:active{cursor:grabbing}
+/* --h: height of the picture area, --m: share of it left free above and below the picture, so that a render is never blown up to the full window */
+.pm-st{--h:clamp(220px,calc(100vh - 190px),440px);--m:.15;height:var(--h);position:relative;border-radius:12px;background:var(--pm-tile);overflow:hidden}
+.pm-st[data-v=Head]{--m:.28}.pm-st[data-v=Tip]{--m:.2}
+.pm-st img{width:100%;height:100%;object-fit:contain;padding:calc(var(--h)*var(--m)) calc(var(--h)*max(var(--m),.18));display:block}
+/* a tip picture is cut through the shaft at the top left and sometimes along the bottom: let the cut fade out */
+.pm-st[data-v=Tip] img{mask:linear-gradient(to bottom right,transparent 6%,#000 34%) content-box,linear-gradient(to right,transparent,#000 22%) content-box,linear-gradient(to top,transparent,#000 9%) content-box;mask-composite:intersect}
+.pm-st canvas{display:block;cursor:grab}.pm-st .sp{width:100%;height:100%;padding:calc(var(--h)*.11) 24px;touch-action:none}.pm-st canvas:active{cursor:grabbing}
 .pm-st p{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-size:12px;color:var(--fg-2);pointer-events:none}
-.pm-v{display:flex;gap:8px;margin-top:12px}.pm-v:empty{display:none}
-.pm-v button{background:var(--pm-tile);border:1px solid transparent;border-radius:10px;color:var(--fg-2);font-size:12px;line-height:1.3;padding:8px 6px 6px;flex:1;max-width:92px;transition:border-color .15s,color .15s}
+.pm-v{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pm-v:empty{display:none}
+.pm-v button{background:var(--pm-tile);border:1px solid transparent;border-radius:10px;color:var(--fg-2);font-size:12px;line-height:1.3;padding:8px 4px 6px;flex:1 0 74px;max-width:92px;transition:border-color .15s,color .15s}
 .pm-v button:hover{color:var(--fg)}.pm-v button[aria-pressed=true]{border-color:var(--fg);color:var(--fg)}
 .pm-v img,.pm-v svg{display:block;width:100%;height:42px;object-fit:contain;margin-bottom:4px}
 .pm-v p{align-self:center;margin:0 0 0 6px;font-size:12px;line-height:1.4;color:var(--fg-2)}
@@ -33,22 +35,24 @@
 .pm-sw button[aria-checked=true]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--fg)}
 .pm-sw button:focus-visible{outline-offset:7px}
 .pm-c p{margin:14px 0 0;font-size:12px;line-height:1.5;color:var(--fg-2);min-height:3em}
-.pm-a{margin-top:auto;display:grid;gap:8px}
-.pm-a button{background:none;border:1px solid var(--line);border-radius:10px;padding:11px;font-size:13px;transition:border-color .15s}.pm-a button:hover{border-color:var(--fg)}
+.pm-z{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pm-z:empty{display:none}
+.pm-z button{background:none;border:1px solid var(--line);border-radius:10px;color:var(--fg-2);font:500 13px/1.3 var(--mono);padding:9px 4px;transition:border-color .15s,color .15s}
+.pm-z button:hover{color:var(--fg)}.pm-z button[aria-pressed=true]{border-color:var(--fg);color:var(--fg)}
 @media (max-width:720px){
   .pm{padding:calc(12px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
   .pm-box{grid-template-columns:minmax(0,1fr);gap:18px;padding:12px;position:relative}
-  .pm-st{height:clamp(170px,calc(100vh - 420px),300px)}.pm.big .pm-st{height:min(460px,56vh)}
-  .pm-st img{padding:24px}.pm-r{gap:18px;padding:0 4px 4px}
+  .pm-st{--h:clamp(170px,calc(100vh - 420px),300px);--m:.14}
+  .pm-v{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.pm-v button{max-width:none}
+  .pm-st img{padding-inline:24px}.pm-r{gap:18px;padding:0 4px 4px}
   .pm button.pm-x{position:absolute;top:20px;right:20px;background:var(--panel);width:40px;height:40px;z-index:2}
   .pm-sw button{width:40px;height:40px}.pm-c p{min-height:0}
 }
-/* zoom inside the packed picture (js/zoom.js), used in both windows */
+/* zoom inside the packed picture and the dimension drawing (js/zoom.js) */
 .zm{position:relative;overflow:hidden;width:100%;height:100%;border-radius:12px;cursor:zoom-in;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .zm.in{cursor:grab;touch-action:none}.zm.in:active{cursor:grabbing}
-.zm img,.modal .zm img,.pm-st .zm img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;padding:28px;transform-origin:0 0;background:center/contain no-repeat content-box;filter:none}
+.zm .dimv{display:block;width:100%;height:100%;padding:16px 16px 44px;transform-origin:0 0;color:var(--fg)}.zm .dimv .nm{display:none}
+.pm-st .zm img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;transform-origin:0 0;background:center/contain no-repeat content-box;filter:none}
 .zm p{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-size:12px;color:var(--fg-2);pointer-events:none;transition:opacity .2s}.zm.in p{opacity:0}
 .zm-b{position:absolute;top:10px;left:10px;display:flex;gap:6px}
 .zm-b button{font:inherit;font-size:12px;line-height:1;min-width:34px;height:34px;padding:0 9px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;cursor:pointer}
 .zm-b button:hover:not(:disabled){border-color:var(--fg)}.zm-b button:disabled{color:var(--fg-3);cursor:default}
-.modal .zm{width:min(920px,calc(100vw - 48px));height:62vh;background:var(--bg-2)}

@@ -35,7 +35,8 @@ def test_model_files_match_the_list(cat):
     with_model = {p for p, e in PLATES.items() if "az" in e}
     assert {f.stem for f in MODELS.glob("*.bin")} == with_model and not with_model & NO_3D
     for part, e in cat["p"].items():
-        assert ("m" in e) == (part in with_model) == ("a" in e), part
+        if part in PLATES:                                  # the others: tests/test_product_window.py
+            assert ("m" in e) == (part in with_model) == ("a" in e), part
 
 
 def test_every_thickness_of_a_mini_plate_has_a_model_except_the_estimated_lengths():
@@ -59,7 +60,7 @@ def test_model_files_are_complete():
 
 def test_silver_is_the_default_and_other_colours_are_marked(html):
     assert re.findall(r"\['(\w+)','\w+','#", JS) == ["silver", "gold", "green", "blue"]
-    assert "paint(0); stage()" in JS
+    assert "color=0;" in JS and "paint(0)} stage()" in JS
     for s in ("Standard anodized color for this part.", "Concept color. Not the standard color for this part.", "Concept color, for reference only."):
         assert s in JS, s
     for c in ("gold", "green", "blue"):

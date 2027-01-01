@@ -1,6 +1,8 @@
 import re
 
 from tests.conftest import TEMPLATE
+from tools import config
+from tools.freeze import PAGES
 
 
 def test_index_renders(client):
@@ -35,10 +37,7 @@ def test_health(client, renders):
     assert client.get("/healthz").get_json() == {"ok": True, "parts": len(renders["parts"])}
 
 
-def test_sample3d_page(client):
-    r = client.get("/3d")
-    assert r.status_code == 200
-    html = r.get_data(as_text=True)
-    assert "<model-viewer" in html and "/static/models/sample_star_plate.glb" in html
-    assert 'id="t-dark"' in html and "{{" not in html
-    assert client.get("/static/models/sample_star_plate.glb").status_code == 200
+def test_the_sample_3d_page_is_gone(client):
+    assert client.get("/3d").status_code == 404
+    assert not (config.STATIC / "models" / "sample_star_plate.glb").exists()
+    assert PAGES == {"/": "index.html"}

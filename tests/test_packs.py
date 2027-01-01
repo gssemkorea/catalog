@@ -1,8 +1,6 @@
-"""Packed views: one 4K picture per part that has a 3D model, and wheel zoom in both windows."""
+"""Packed views: one 4K picture per part that has a 3D model, and wheel zoom in the product window."""
 import json
 import re
-
-import pytest
 
 from tools import config
 
@@ -37,9 +35,9 @@ def test_no_two_parts_share_a_packed_picture(renders):
     assert len(set(small)) == len(small)
 
 
-@pytest.mark.parametrize("window", ["plate", "catalog"])
-def test_both_windows_zoom_the_packed_picture(window):
-    assert re.search(r"v\.l===.Packed.", JS[window]) and "picZoom(" in JS[window]
+def test_window_zooms_the_packed_picture_and_the_drawing():
+    assert re.search(r"v\.l===.Packed.\)return picZoom\(", JS["plate"])
+    assert "if(v.svg)return picZoom(" in JS["plate"] and "v.svg" in JS["zoom"]
 
 
 def test_zoom_takes_the_wheel_pinch_and_keys(app):
