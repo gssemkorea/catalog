@@ -76,14 +76,14 @@
   }
   function openPart(el){
     var part=el.dataset.r, card=el.closest('.card');
-    product(part,part.indexOf('|')>0?card.dataset.sub:(describe(part,el)||(card&&card.dataset.sub)||''));
+    product(part,part.indexOf('|')>0?card.dataset.sub:(describe(part,el)||(card&&card.dataset.sub)||''),el.dataset.at);
   }
   document.addEventListener('click',function(e){
     if(modal.classList.contains('open')){ if(e.target===modal||e.target.id==='mx') closeM(); return; }
     var d=e.target.closest('.dimz'); if(d){product(d.dataset.title,d.dataset.sub||''); return;}
     var s=e.target.closest('.set');
     if(s){var i=S[s.dataset.set]; openM(s.dataset.title,s.dataset.sub,{f:i.f||s.querySelector('img').src,w:i.w,h:i.h}); return;}
-    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r], .pt[data-r]');
+    var p=e.target.closest('.var[data-r]')||e.target.closest('tr[data-r], .card[data-r], .zoom[data-r], .pt[data-r], .pk-p [data-r]');
     if(p&&p.closest('.dimg'))pickAnchor(p,true);
     if(p) openPart(p);
   });

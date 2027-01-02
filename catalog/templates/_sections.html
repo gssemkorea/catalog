@@ -34,17 +34,18 @@
 {%- endmacro %}
 
 {# items: (render key, tile size, title, line below, text in the enlarged view) #}
-{% macro gallery(id, heading, lead, items, note='') -%}
-<section class="sets" id="{{ id }}"><div class="wrap">
-  <div class="sets-h"><h2>{{ heading }}</h2><p>{{ lead }}</p></div>
+{% macro tiles(items) -%}
   <div class="sets-g">
   {% for key, size, title, line, sub in items %}
     <button type="button" class="set{{ ' ' ~ size if size }}" data-set="{{ key }}" data-title="{{ title }}" data-sub="{{ sub }}">{{ set_img(key, title, '(max-width:760px) 92vw, ' ~ ('64vw' if 'big' in size else '32vw')) }}<span class="set-t"><b>{{ title }}</b><i>{{ line }}</i></span></button>
   {% endfor %}
   </div>
-  {% if note %}
-  <p class="note">{{ note }}</p>
-  {% endif %}
+{%- endmacro %}
+
+{% macro gallery(id, heading, lead, items) -%}
+<section class="sets" id="{{ id }}"><div class="wrap">
+  <div class="sets-h"><h2>{{ heading }}</h2><p>{{ lead }}</p></div>
+  {{ tiles(items) }}
 </div></section>
 {%- endmacro %}
 
@@ -72,17 +73,49 @@
     ('inst', '', 'Instrument Layer', '222-2010', '222-2010 · Cutter, pliers, forceps, scissors, handles and shafts'),
     ('anchor', '', 'Anchor System Case', '222-0001', '222-0001 · Anchor screws and driver shafts'),
     ('oas', '', 'O.A.S. Kit', '222-0005', '222-0005 · Anchor plates, screws, drill and handle'),
-  ], '') }}
+  ]) }}
 {%- endmacro %}
 
+{# Kinds of pack: (id, title, line, products in the picture from left to right). Every product here has a Packed view. #}
+{% set PACKS = [
+  ('inst', 'Instrument pouches', 'One instrument per pouch, clear on both sides', '222-1030 222-1034 222-1033 222-1035'),
+  ('shaft', 'Handle, shaft and drill packs', 'One handle, shaft or drill per pack', '222-0100 222-3016 222-3013 222-1018'),
+  ('plate', 'Plate packs', 'One plate per pack', '200-0019 120-1091 240-1050'),
+  ('screw', 'Screw packs', 'One screw per pack', '402-1710 GS-500-2014 GS-600-2410'),
+  ('anchor', 'Anchor screw packs', 'One anchor screw in its cap, one cap per pack', '140-GS2-10 160-GS2-08 200-GS2-10'),
+] %}
+
+{# One line of packs (js/pack.js, css/pack.css), then the packs together with the case and by group. #}
 {% macro packaging() -%}
-{{ gallery('packaging', 'Packaging', 'Instruments, plates and screws in individual packs.', [
-    ('withskull', 'big', 'Complete Range', 'Set, instruments, plates and screws in individual packs', 'Set, instruments, plates and screws in individual packs'),
-    ('pouch', 'half', 'Hand Instruments', '222-1030 · 1033 · 1034 · 1035 · 1036 · 1037', '222-1030 · 1033 · 1034 · 1035 · 1036 · 1037 · Each instrument in its own pouch'),
-    ('hero', 'half', 'Set in the Case', '222-2010', '222-2010 · Case, plate trays and screw disks'),
+{% set n = pack_counts() %}
+<section class="sets pk" id="packaging">
+  <div class="pk-l">
+    <div class="pk-h"><h2>Packaging</h2><p>One product, one pack.</p></div>
+    <div class="pk-s">
+      <div class="pk-all">{{ set_img('pk_line', 'Packed instruments, shafts, plates and screws in one line, from the largest pack to the smallest', 'max(100vw, 122vw)', 'wide') }}{{ set_img('pk_line2', 'Packed instruments, shafts, plates and screws', '100vw', 'tall') }}
+        {% for k, title, line, parts in PACKS %}<button type="button" class="pk-hot" data-k="{{ k }}"><span>{{ title }}</span></button>{% endfor %}
+
+      </div>
+      <img class="pk-one" alt="">
+    </div>
+    <div class="pk-c" aria-live="polite"><div class="pk-t"><b></b><span></span></div><div class="pk-p"></div><button type="button" class="pk-back">All packs</button></div>
+  </div>
+  <div class="pk-g" role="group" aria-label="Kind of pack">
+  {% for k, title, line, parts in PACKS %}
+    {% set s = renders().sets['pk_' ~ k] %}
+    <button type="button" data-k="{{ k }}" data-line="{{ line }}" data-parts="{{ parts }}" aria-pressed="false"><img src="{{ asset(s.s) }}" alt="" loading="lazy" decoding="async"><b>{{ title }}</b><span>{{ n[k] }} part numbers</span></button>
+  {% endfor %}
+  </div>
+  <div class="wrap">
+  {{ tiles([
+    ('pk_case', 'big', 'Complete Range', 'Case, trays, instruments, plates and screws', 'Case, trays, instruments, plates and screws in individual packs'),
+    ('pk_tools', 'half', 'Hand Instruments', '222-1030 · 1037 · 1036 · 1034 · 1033 · 1035', '222-1030 · 1037 · 1036 · 1034 · 1033 · 1035 · Each instrument in its own pouch'),
+    ('pk_open', 'half', 'Pouches in the Case', '222-2010', '222-2010 · Instruments stay in their pouches inside the case'),
     ('fan', 'half', 'Plates and Screws', 'One piece per pack', 'One piece per pack'),
-    ('shaft', 'half', 'Handle, Shafts and Drills', 'Sealed packs by part number', 'Sealed packs by part number'),
-    ('fans', 'big', 'Handles, Shafts and Drills, Two Pack Styles', 'Standard packs and instrument pouches', 'Standard packs and instrument pouches'),
-  ], 'Packaging design is a concept and may change.') }}
+    ('pk_shafts', 'half', 'Handle, Shafts and Drills', 'One piece per pack', '222-0100 · 0020 · 1600 · 1700 · 1800 · 3026 · 3016 · 3013'),
+  ]) }}
+  <p class="note">Packaging design is a concept and may change.</p>
+  </div>
+</section>
 {%- endmacro %}
 

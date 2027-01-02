@@ -57,6 +57,11 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
                   lambda m: "<script>\n" + (root / m.group(1)).read_text(encoding="utf-8") + "\n</script>", html)
     html = re.sub(r'<link rel="preload" as="image"[^>]*>\n?', "", html)
 
+    # tab icon: the drawing alone is enough
+    html = re.sub(r'<link rel="(?:icon" type="image/png|apple-touch-icon)"[^>]*>\n?', "", html)
+    html = re.sub(r'(<link rel="icon" type="image/svg\+xml"[^>]* href=")(static/[^"]+)"',
+                  lambda m: m.group(1) + data_uri_file(root / m.group(2), cache) + '"', html)
+
     # the 3D viewer needs the internet and its own files: the plate window keeps only the colours
     html = re.sub(r'<script type="importmap">.*?</script>\n?', "", html, flags=re.S)
 

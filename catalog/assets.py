@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 from flask import current_app
@@ -34,6 +35,21 @@ def plates() -> dict:
 def spins() -> list[str]:
     """Screws and anchors with a file of turning pictures (static/spin/<part>.bin)."""
     return sorted(f.stem for f in (Path(current_app.static_folder) / "spin").glob("*.bin"))
+
+
+def pack_kind(part: str) -> str:
+    """Which kind of pack holds the part (PACKS in _sections.html)."""
+    if part.startswith("222-"):
+        return "inst" if part.startswith("222-103") else "shaft"
+    if part.startswith(("GS-", "402-")):
+        return "screw"
+    return "anchor" if "-GS" in part else "plate"
+
+
+def pack_counts() -> dict[str, int]:
+    """{kind of pack: part numbers with a Packed view}."""
+    packed = {part.split("|")[0] for part, views in renders()["parts"].items() if any(v["l"] == "Packed" for v in views)}
+    return Counter(pack_kind(part) for part in packed)
 
 
 def view(part: str, label: str) -> dict:

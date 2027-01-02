@@ -10,6 +10,9 @@
 <script>(function(){var d=document.documentElement,t;try{t=localStorage.getItem('osteofit.theme')}catch(e){}
 if(t!=='light'&&t!=='dark')t=(d.dataset.theme==='light'||d.dataset.theme==='dark')?d.dataset.theme:(matchMedia('(prefers-color-scheme:light)').matches?'light':'dark');
 d.dataset.theme=t})()</script>
+<link rel="icon" type="image/png" sizes="48x48" href="{{ asset('img/logo/icon-48.62b78264.png') }}">
+<link rel="icon" type="image/svg+xml" sizes="any" href="{{ asset('img/logo/icon.05024a5c.svg') }}">
+<link rel="apple-touch-icon" href="{{ asset('img/logo/icon-180.15088a7f.png') }}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="{{ asset('css/catalog.css') }}">
@@ -18,6 +21,7 @@ d.dataset.theme=t})()</script>
 <link rel="stylesheet" href="{{ asset('css/chapters.css') }}">
 <link rel="stylesheet" href="{{ asset('css/band.css') }}">
 <link rel="stylesheet" href="{{ asset('css/position.css') }}">
+<link rel="stylesheet" href="{{ asset('css/pack.css') }}">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js","three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.10.1/build/index.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
 </head>
 <body class="shape">
@@ -30,6 +34,7 @@ d.dataset.theme=t})()</script>
 <script src="{{ asset('js/spin.js') }}" defer></script>
 <script src="{{ asset('js/plate.js') }}" defer></script>
 <script src="{{ asset('js/position.js') }}" defer></script>
+<script src="{{ asset('js/pack.js') }}" defer></script>
 <script src="{{ asset('js/chapters.js') }}" defer></script>
 <script src="{{ asset('js/head.js') }}" defer></script>
 </body>

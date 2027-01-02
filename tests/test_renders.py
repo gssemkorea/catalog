@@ -150,10 +150,9 @@ def test_review_only_parts_of_the_mockup_are_not_shipped(html):
 
 def test_first_screen_shows_the_opened_set_and_it_is_not_repeated(html, renders):
     first = re.search(r'<section class="hero">(.*?)</section>', html, re.S)[1]
-    new, old = renders["sets"]["traypouch"]["l"], renders["sets"]["hero"]["l"]
+    new = renders["sets"]["traypouch"]["l"]
     body = html.replace(re.search(r"<script>window\.CAT=.*?</script>", html, re.S)[0], "")
-    assert new in first and old not in first
-    assert body.count(new) == 1 and old in body.split('id="packaging"')[1]
+    assert new in first and body.count(new) == 1
 
 
 def _coloured(view, test):

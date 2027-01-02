@@ -32,7 +32,7 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.extensions["renders"] = assets.load_renders(Path(app.config["RENDERS_PATH"]))
     app.extensions["plates"] = assets.load_renders(Path(app.config["PLATES_PATH"]))
-    app.jinja_env.globals.update(asset=assets.asset, logo=LOGO, renders=assets.renders, plates=assets.plates, anchor_figures=anchor_figures)
+    app.jinja_env.globals.update(asset=assets.asset, logo=LOGO, renders=assets.renders, plates=assets.plates, pack_counts=assets.pack_counts, anchor_figures=anchor_figures)
     app.jinja_env.trim_blocks = True
     app.jinja_env.lstrip_blocks = True
 

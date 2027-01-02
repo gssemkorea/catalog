@@ -41,10 +41,13 @@ LAYERS = [
     (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "정면", {"": "Front"}),
     (BASE / "보스홀_두개골_270101" / "카탈로그규격_webp_v3" / "옆", {"": "Side"}),
     (BASE / "보스홀_두개골_270101" / "포장_보스10" / "카탈로그규격_webp", {"": "Packed"}),
+    (config.WORKSPACE / "catalog_포장재렌더_270102" / "그림" / "포장", {"": "Packed"}),                # 222-1030 and 222-1033 open, as their springs hold them
 ]
 # Folders of <set>-1000.webp and <set>-2200.webp over the ones in BASE.
 SET_LAYERS = [BASE / "보스홀_두개골_270101" / "소개두개골_webp",                         # skull of the introduction
-              config.WORKSPACE / "catalog_배경시안_270101" / "적용_270102" / "art_webp"]   # drawing behind the title of each product line
+              config.WORKSPACE / "catalog_배경시안_270101" / "적용_270102" / "art_webp",   # drawing behind the title of each product line
+              config.WORKSPACE / "catalog_포장재렌더_270102" / "그림" / "연출",   # instruments again, 222-1030 with golden grips
+              config.WORKSPACE / "catalog_포장시안_270102" / "적용" / "set_webp"]          # packaging: pk_*
 
 # "Plates in position": the skull (bone) and, from the same camera, only its plates (silver, anod). The folder holds both sides;
 # they carry the same plates, so the page shows R only. position.json lists the plates of each side in one order: p = product,
@@ -56,8 +59,9 @@ PIECES = {"222-1038|1캐뉼라": "222-1038|cannula", "222-1038|2드릴가이드"
           "222-1038|3트로카": "222-1038|trocar", "222-1038|4견인기": "222-1038|retractor"}
 
 # Set renders the templates use (_sections.html, catalog.html).
-SETS = ["hero", "explode", "covered", "case", "disk", "laid", "inst", "anchor", "oas",
-        "sk_main", "withskull", "pouch", "traypouch", "fan", "shaft", "fans",
+SETS = ["explode", "covered", "case", "disk", "laid", "inst", "anchor", "oas",
+        "sk_main", "traypouch", "fan", "pk_line", "pk_line2", "pk_inst", "pk_shaft", "pk_plate", "pk_screw", "pk_anchor",
+        "pk_case", "pk_tools", "pk_open", "pk_shafts",
         "art_micro", "art_mid", "art_mini", "art_maxi", "art_anchor", "art_anchor2", "art_inst", "art_inst2"]
 
 
