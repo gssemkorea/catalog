@@ -28,12 +28,10 @@ def test_every_section_is_in_its_chapter(client):
     assert 'class="hero"' in ch["Overview"] and 'class="pidx"' in ch["Overview"]
 
 
-def test_menu_has_one_link_per_chapter_and_all_links_exist(client):
+def test_every_link_of_the_page_exists(client):
     html = _html(client)
-    menu = re.search(r'<nav aria-label="제품군">(.*?)</nav>', html, re.S)[1]
-    links = re.findall(r'<a (class="(?:one|turned)" )?href="#(\w+)">', menu)
-    assert len([i for c, i in links if "one" not in c]) == len(CHAPTERS)
-    assert [i for c, i in links if "turned" not in c] == ["system", "sets", "micro", "mid", "mini", "maxi", "anchor", "instruments", "packaging"]
+    menu = re.search(r'<nav[^>]*aria-label="제품군".*?</nav>', html, re.S)[0]
+    assert [i for i in re.findall(r'class="hl" href="#(\w+)"', menu)] == ["micro", "mid", "mini", "maxi", "anchor", "instruments"]
     for target in set(re.findall(r'href="#([^"]+)"', html)):
         assert f'id="{target}"' in html, target
 
@@ -44,7 +42,7 @@ def test_without_script_or_on_paper_the_page_stays_one_long_page(client):
     assert "classList.add('pg')" in html and '<html lang="ko">' in html
     assert "osteofit.page" in html[:html.index('class="top"')]
     rules = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-    assert rules.strip().startswith(".turn,.gidx,.turned{display:none}")
+    assert rules.strip().startswith(".turn,.gidx{display:none}")
     body = rules.split("}", 1)[1].strip()
     assert body.startswith("@media screen{")
     depth = 0
@@ -68,4 +66,4 @@ def test_windows_also_block_the_page_turning_bar():
 
 def test_visitor_can_choose_the_single_long_page(client):
     html = _html(client)
-    assert re.search(r'<div class="view mode"[^>]*>.*?id="m-pages".*?id="m-scroll"', html, re.S)
+    assert re.search(r'aria-label="페이지 방식"[^>]*>.*?id="m-pages".*?id="m-scroll"', html, re.S)

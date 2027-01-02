@@ -74,8 +74,8 @@ def inline(index: Path, out: Path, width: int, quality: int, theme: str | None) 
     for s in cat["s"].values():
         s["f"] = None  # modal reuses the <img> of the tile
     cat.pop("v", None)
-    m = cat["m"]["R"]                       # plates in position: the one view that is already in the page
-    cat["m"] = {"R": {"plates": m["plates"], **{k: {**m[k], "f": None} for k in ("bone", "anod")}}}
+    m = cat["m"]                            # plates in position: the one surface that is already in the page
+    cat["m"] = {"plates": m["plates"], **{k: {**m[k], "f": None} for k in ("bone", "anod")}}
     cat["p"] = {part: p for part, p in cat.get("p", {}).items() if "c" in p}  # plates: the colour choice stays
     for p in cat["p"].values():
         p.pop("m", None)

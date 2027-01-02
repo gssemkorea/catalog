@@ -43,10 +43,12 @@ LAYERS = [
     (BASE / "보스홀_두개골_270101" / "포장_보스10" / "카탈로그규격_webp", {"": "Packed"}),
 ]
 # Folders of <set>-1000.webp and <set>-2200.webp over the ones in BASE.
-SET_LAYERS = [SCREWS / "배너정면_webp", BASE / "보스홀_두개골_270101" / "소개두개골_webp"]  # banners, skull of the introduction
+SET_LAYERS = [BASE / "보스홀_두개골_270101" / "소개두개골_webp",                         # skull of the introduction
+              config.WORKSPACE / "catalog_배경시안_270101" / "적용_270102" / "art_webp"]   # drawing behind the title of each product line
 
-# "Plates in position": for each side (R, L) the skull (bone) and, from the same camera, only its plates (silver, anod);
-# position.json lists the plates: p = product, b = box, c = a point on the plate, in parts of the picture.
+# "Plates in position": the skull (bone) and, from the same camera, only its plates (silver, anod). The folder holds both sides;
+# they carry the same plates, so the page shows R only. position.json lists the plates of each side in one order: p = product,
+# b = box, c = a point on the plate, in parts of the picture. Where L has another product it is the other hand (t) of the one on R.
 POSITION = BASE / "보스홀_두개골_270101" / "위치도_webp"
 
 # The four pieces of the trocar set share one part number; file names must be ASCII (tools/freeze.py).
@@ -56,8 +58,7 @@ PIECES = {"222-1038|1캐뉼라": "222-1038|cannula", "222-1038|2드릴가이드"
 # Set renders the templates use (_sections.html, catalog.html).
 SETS = ["hero", "explode", "covered", "case", "disk", "laid", "inst", "anchor", "oas",
         "sk_main", "withskull", "pouch", "traypouch", "fan", "shaft", "fans",
-        "b_micro", "b_mid", "b_mini", "b_maxi", "b_anchor", "b_inst",
-        "bg_micro", "bg_mid", "bg_mini", "bg_maxi", "bg_anchor", "bg_inst"]
+        "art_micro", "art_mid", "art_mini", "art_maxi", "art_anchor", "art_anchor2", "art_inst", "art_inst2"]
 
 
 def pictures(folder: Path, problems: list[str]) -> dict[str, dict[str, Path]]:
@@ -131,12 +132,12 @@ def build() -> tuple[dict, dict[str, Path]]:
     for part, views in parts.items():
         data["parts"][part] = [{"l": v["l"], "cw": v["cw"], "fw": v["fw"], "w": v["w"], "h": v["h"],
                                 **{k: url(v[k], "render", f"{part}_{v['l'].lower()}-{k}") for k in "cf"}} for v in views]
-    for side, plates in json.loads((POSITION / "position.json").read_text(encoding="utf-8")).items():
-        data["position"][side] = {"plates": plates}
-        for layer in ("bone", "silver", "anod"):
-            src = POSITION / f"{side}_{layer}.webp"
-            with Image.open(src) as im:
-                data["position"][side][layer] = {"f": url(src, "position", f"{side}-{layer}"), "w": im.width, "h": im.height}
+    places = json.loads((POSITION / "position.json").read_text(encoding="utf-8"))
+    data["position"]["plates"] = [q | ({"t": other["p"]} if other["p"] != q["p"] else {}) for q, other in zip(places["R"], places["L"], strict=True)]
+    for layer in ("bone", "silver", "anod"):
+        src = POSITION / f"R_{layer}.webp"
+        with Image.open(src) as im:
+            data["position"][layer] = {"f": url(src, "position", f"R-{layer}"), "w": im.width, "h": im.height}
     for key, files in sets.items():
         with Image.open(files["1000"]) as a, Image.open(files["2200"]) as b:
             data["sets"][key] = {"s": url(files["1000"], "set", f"{key}-s"), "sw": a.width,
@@ -153,7 +154,7 @@ def changes(old: dict, new: dict) -> list[str]:
             if a.get(label) != b.get(label):
                 what = "added" if label not in a else "removed" if label not in b else "moved" if a[label][1] == b[label][1] else "replaced"
                 out.append(f"{part} {label} {what}")
-    out += [f"position {k}" for k in new["position"] if old.get("position", {}).get(k) != new["position"][k]]
+    out += [f"position {k}" for k in sorted(new["position"]) if old.get("position", {}).get(k) != new["position"][k]]
     return out + [f"set {k}" for k in sorted(old["sets"].keys() | new["sets"].keys()) if old["sets"].get(k) != new["sets"].get(k)]
 
 

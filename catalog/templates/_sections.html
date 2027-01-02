@@ -13,17 +13,20 @@
     <script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!(navigator.connection||{}).saveData)document.querySelector('.hero').classList.add('play')</script>
 {%- endmacro %}
 
-{# Product-line shortcuts right under the hero: (section id, title, part shown, line below). #}
+{# Product lines: (section id, title, part shown, line below). The menu of the top bar uses them too (_head.html). #}
+{% set LINES = [
+  ('micro', 'Micro Plates', '120-1060', 'Ø 1.2 / 1.5 mm · 35 items'),
+  ('mid', 'Mid Plates', '160-0003', 'Ø 1.6 / 1.9 mm · 74 items'),
+  ('mini', 'Mini Plates', '200-3006', 'Ø 2.0 / 2.3 mm · 117 items'),
+  ('maxi', 'Maxi Plates', '240-1050', 'Ø 2.4 / 2.7 mm · 24 items'),
+  ('anchor', 'Anchor System', '160-GS2-08', '60 items'),
+  ('instruments', 'Instruments', '222-1030', '25 items'),
+] %}
+
+{# Product-line shortcuts right under the hero #}
 {% macro product_index() -%}
 <nav class="pidx" aria-label="Product lines"><div class="wrap">
-  {% for id, title, part, line in [
-    ('micro', 'Micro Plates', '120-1060', 'Ø 1.2 / 1.5 mm · 35 items'),
-    ('mid', 'Mid Plates', '160-0003', 'Ø 1.6 / 1.9 mm · 74 items'),
-    ('mini', 'Mini Plates', '200-3006', 'Ø 2.0 / 2.3 mm · 117 items'),
-    ('maxi', 'Maxi Plates', '240-1050', 'Ø 2.4 / 2.7 mm · 24 items'),
-    ('anchor', 'Anchor System', '160-GS2-08', '60 items'),
-    ('instruments', 'Instruments', '222-1030', '25 items'),
-  ] %}
+  {% for id, title, part, line in LINES %}
   {% set v = renders().parts[part][0] %}
   <a href="#{{ id }}"><img class="rr" data-part="{{ part }}" src="{{ asset(v.c) }}" width="{{ v.w }}" height="{{ v.h }}" alt=""><b>{{ title }}</b><i>{{ line }}</i></a>
   {% endfor %}
@@ -46,18 +49,16 @@
 {%- endmacro %}
 
 {# One quiet skull as a map, the plates around it as the products (static/js/position.js adds them from window.CAT.m).
-   Without script the anodized right side stays as a picture. #}
+   Without script the anodized plates stay as a picture. #}
 {% macro on_the_skull() -%}
-{% set m = renders().position.R %}
+{% set m = renders().position %}
 <section class="sets" id="placement"><div class="wrap">
   <div class="sets-h"><div><h2>Plates in position</h2><p>Choose a plate to see where it sits and open its details.</p></div>
-    <div class="seg-row" id="ps-c" hidden>
-      <div class="seg" role="group" aria-label="Side"><button type="button" data-side="R" aria-pressed="true">Right</button><button type="button" data-side="L" aria-pressed="false">Left</button></div>
-      <div class="seg" role="group" aria-label="Surface"><button type="button" data-tone="anod" aria-pressed="true">Anodized</button><button type="button" data-tone="silver" aria-pressed="false">Silver</button></div>
-    </div>
+    <div class="seg" id="ps-c" role="group" aria-label="Surface" hidden><button type="button" data-tone="anod" aria-pressed="true">Anodized</button><button type="button" data-tone="silver" aria-pressed="false">Silver</button></div>
   </div>
   <div class="ring anod" id="ring"><svg aria-hidden="true"></svg>
     <div class="sk" style="aspect-ratio:{{ m.bone.w }}/{{ m.bone.h }}"><img class="bone" src="{{ asset(m.bone.f) }}" width="{{ m.bone.w }}" height="{{ m.bone.h }}" loading="lazy" decoding="async" alt="Skull model showing where the plates sit, illustration"><img class="pl" src="{{ asset(m.anod.f) }}" width="{{ m.anod.w }}" height="{{ m.anod.h }}" loading="lazy" decoding="async" alt=""><span class="hits"></span></div>
+    <p class="tip">Tap a plate on the skull to see its name.</p>
     <div class="list"></div>
   </div>
   <p class="note">Illustration only. Plate positions are not surgical guidance. Skull model: BodyParts3D, © The Database Center for Life Science, CC BY 4.0. Modified.</p>

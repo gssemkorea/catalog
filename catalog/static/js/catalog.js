@@ -21,17 +21,17 @@
   document.getElementById('v-sku').onclick=function(){setView('sku')};
 
   /* ---- theme: dark / light ----------------------------------------------- */
-  var TK='osteofit.theme', tb=document.getElementById('t-dark'),
+  var TK='osteofit.theme', on=document.getElementById('t-dark'), off=document.getElementById('t-light'),
       mq=window.matchMedia?matchMedia('(prefers-color-scheme:light)'):null;
   function stored(){try{return localStorage.getItem(TK)}catch(e){return null}}
   function applyTheme(t,save,animate){
     if(animate){root.classList.add('theming');setTimeout(function(){root.classList.remove('theming')},300)}
     root.dataset.theme=t;
-    if(tb){tb.setAttribute('aria-pressed',t==='dark');tb.setAttribute('aria-label',t==='dark'?'다크 모드 (켜짐)':'다크 모드 (꺼짐)')}
+    on.setAttribute('aria-pressed',t==='dark'); off.setAttribute('aria-pressed',t!=='dark');
     if(save){try{localStorage.setItem(TK,t)}catch(e){}}
   }
   applyTheme(root.dataset.theme==='light'?'light':'dark',false,false);
-  if(tb)tb.onclick=function(){applyTheme(root.dataset.theme==='dark'?'light':'dark',true,true)};
+  on.onclick=function(){applyTheme('dark',true,true)}; off.onclick=function(){applyTheme('light',true,true)};
   if(mq&&mq.addEventListener)mq.addEventListener('change',function(){if(!stored())applyTheme(mq.matches?'light':'dark',false,true)});
 
   /* ---- set pictures: one large image ------------------------------------- */
@@ -164,7 +164,7 @@
     });
     document.querySelectorAll('.family').forEach(function(f){f.classList.toggle('has',f.querySelectorAll('.group.has').length>0)});
     document.body.classList.toggle('none',!!term&&n===0);
-    hits.textContent=term?n+'건':'';
+    hits.textContent=term?n+(n===1?' item':' items'):'';
   }
   q.addEventListener('input',run);
   run();
@@ -227,3 +227,9 @@
   new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();start()}}).observe(hero);
   new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();seen=true;auto()}},{threshold:.5}).observe(c);
 })();
+
+/* the staged panels (css/band.css): the lights come on once, when the panel is first seen */
+document.querySelectorAll('.band.staged').forEach(function(b){
+  b.classList.add('unlit');
+  new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();b.classList.remove('unlit')}},{threshold:.15}).observe(b);
+});

@@ -82,7 +82,7 @@ def test_one_run_puts_every_later_picture_over_the_base(tree):
     assert [(v["l"], _shade(v["f"])) for v in screw] == [("Front", 200), ("Angle", 200), ("Head", 200), ("Packed", 104)]
     assert [(v["l"], _shade(v["f"])) for v in plate] == [("Angle", 150), ("Front", 10), ("Packed", 105)]
     assert (_shade(data["sets"]["b_mid"]["l"]), _shade(data["sets"]["hero"]["l"])) == (220, 10)
-    assert _shade(data["position"]["L"]["bone"]["f"]) == 90 and data["position"]["R"]["plates"][0]["p"] == "160-1"
+    assert _shade(data["position"]["bone"]["f"]) == 90 and data["position"]["plates"][0]["p"] == "160-1"
 
 
 def test_without_apply_it_only_reports(tree, capsys):
@@ -111,7 +111,7 @@ def test_replaced_pictures_are_removed(tree):
     ir.main(["--apply"])
     data = _published()
     used = {v[k] for views in data["parts"].values() for v in views for k in "cf"} | {s[k] for s in data["sets"].values() for k in "sl"}
-    used |= {m[k]["f"] for m in data["position"].values() for k in ("bone", "silver", "anod")}
+    used |= {data["position"][k]["f"] for k in ("bone", "silver", "anod")}
     assert old not in used and set(_files()) == used | {"img/renders.json"}
 
 

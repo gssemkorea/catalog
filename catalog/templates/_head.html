@@ -1,0 +1,30 @@
+{% from "_sections.html" import LINES %}
+{% macro ico(d) %}<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ d|safe }}</svg>{% endmacro %}
+{% set FIND = '<circle cx="8.5" cy="8.5" r="5.5"/><path d="m12.7 12.7 4.3 4.3"/>' %}
+{# Top bar. #menu opens from Products (wide) or the menu button (narrow): js/chapters.js adds the groups with their counts, js/head.js the pictures.
+   The reading settings (#view) are behind View; on narrow screens they stand at the foot of the open menu. #}
+{% macro top_bar(logo) -%}
+<div class="top"><div class="hd">
+  <a class="hd-logo" href="#top" aria-label="GSSEM Solution · Osteo-Fit"><img class="logo" src="{{ asset(logo.p) }}" width="{{ logo.w }}" height="{{ logo.h }}" alt="GSSEM Solution"><span>Osteo-Fit</span></a>
+  <button type="button" class="hd-b" id="menu-b" aria-expanded="false" aria-controls="menu">Products{{ ico('<path d="m5.5 8 4.5 4.5L14.5 8"/>') }}</button>
+  <a class="hd-a" href="#sets">Sets</a><a class="hd-a" href="#packaging">Packaging</a>
+  <span class="hd-now" id="here"></span>
+  <label class="hd-q">{{ ico(FIND) }}<input id="q" type="search" aria-label="품번 / 사양 검색" placeholder="Part no. or name" autocomplete="off"><span class="hits" id="hits" aria-live="polite"></span></label>
+  <button type="button" class="hd-i" id="find-b" aria-label="검색">{{ ico(FIND) }}</button>
+  <div class="hd-v"><button type="button" class="hd-b" id="view-b" aria-expanded="false" aria-controls="view">{{ ico('<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>') }}View</button>
+    <div class="view" id="view" hidden>
+      <div role="group" aria-label="페이지 방식"><span>Reading</span><button type="button" id="m-pages" aria-pressed="true">Pages</button><button type="button" id="m-scroll" aria-pressed="false">Scroll</button></div>
+      <div role="group" aria-label="보기 방식"><span>List</span><button type="button" id="v-shape" aria-pressed="true">By shape</button><button type="button" id="v-sku" aria-pressed="false">By part no.</button></div>
+      <div role="group" aria-label="화면 밝기"><span>Screen</span><button type="button" id="t-light" aria-pressed="false">Light</button><button type="button" id="t-dark" aria-pressed="true">Dark</button></div>
+    </div></div>
+  <button type="button" class="hd-i" id="menu-m" aria-label="메뉴" aria-expanded="false" aria-controls="menu">{{ ico('<path d="M3 6.5h14M3 13.5h14"/>') }}</button>
+</div>
+<nav class="menu" id="menu" aria-label="제품군" hidden>
+  <div class="menu-l">
+  {% for id, title, part, line in LINES %}
+    <section data-l="{{ id }}"><a class="hl" href="#{{ id }}"><b>{{ title }}</b><i>{{ line.split(' · ')[0] }}</i></a></section>
+  {% endfor %}
+  </div>
+  <div class="menu-f"><a href="#system">System overview</a><a href="#sets">Sets</a><a href="#packaging">Packaging</a></div>
+</nav></div>
+{%- endmacro %}

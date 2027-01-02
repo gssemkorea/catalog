@@ -1,8 +1,8 @@
-{# pic(part, cls, alt): the part's angle render (first view). #}
-{% macro pic(part, cls='', alt='') -%}
+{# pic(part, cls, alt): the part's angle render (first view). lead: the large first product of a plate line, in its standard colour (data-c, css/band.css). #}
+{% macro pic(part, cls='', alt='', lead=False) -%}
 {%- set views = renders().parts[part] -%}{%- set v = views[0] -%}
-{%- set sizes = '(max-width:760px) 60vw, 160px' if cls == 'hero-pic' else '(max-width:560px) 45vw, 200px' -%}
-<img class="{{ cls ~ ' ' if cls }}rr" data-part="{{ part }}" src="{{ asset(v.c) }}" srcset="{{ asset(v.c) }} {{ v.cw }}w, {{ asset(v.f) }} {{ v.fw }}w" sizes="{{ sizes }}" width="{{ v.w }}" height="{{ v.h }}" loading="lazy" decoding="async" alt="{{ alt or part }}">
+{%- set sizes = '(max-width:760px) 60vw, 160px' if cls == 'hero-pic' else '(max-width:699px) 45vw, 400px' if lead else '(max-width:560px) 45vw, 200px' -%}
+<img class="{{ cls ~ ' ' if cls }}rr" data-part="{{ part }}" src="{{ asset(v.c) }}" srcset="{{ asset(v.c) }} {{ v.cw }}w, {{ asset(v.f) }} {{ v.fw }}w" sizes="{{ sizes }}" width="{{ v.w }}" height="{{ v.h }}"{% if lead %} data-c="{{ plates()[part].std or '' }}"{% endif %} loading="lazy" decoding="async" alt="{{ alt or part }}">
 {%- if not cls and views|length > 1 %}<span class="nv" aria-hidden="true">{% if v.l == 'Closed' %}Open · {% endif %}{{ views|length }} views</span>{% endif -%}
 {%- endmacro %}
 

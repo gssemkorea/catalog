@@ -1,8 +1,7 @@
 /* plates in position (js/position.js): the skull stays in the background, the plates carry the picture */
 #placement .sets-h{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:20px 32px}
 #placement .sets-h p{margin:12px 0 0}
-.seg-row{display:flex;flex-wrap:wrap;gap:12px}.seg-row[hidden]{display:none}
-.seg{display:inline-flex;border:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line)}.seg[hidden],.tip{display:none}
 .seg button{background:none;border:0;color:var(--fg-2);font:500 14px var(--body);padding:9px 15px;cursor:pointer}
 .seg button:hover{color:var(--fg)}.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-fg)}
 .seg button:focus-visible,.pt:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
@@ -41,11 +40,14 @@
 @media (max-width:1180px){.pt{width:196px}.pt img{width:78px}.ring .sk{height:68%}}
 @media (max-width:980px){
   .ring{height:auto}.ring svg{display:none}
-  .ring .sk{position:relative;left:auto;top:auto;transform:none;height:auto;width:min(84vw,440px);margin:0 auto 18px}
-  .ring .list{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;gap:8px;padding:4px calc(50% - 18vw) 12px;scrollbar-width:none}
-  .ring .list::-webkit-scrollbar{display:none}
-  .pt,.pt.l{position:static;flex:0 0 36vw;width:36vw;height:auto;flex-direction:column;gap:8px;scroll-snap-align:center;text-align:center;transform:none!important}
-  .pt img{width:100%;height:84px}.pt b{font-size:13.5px}.pt i{font-size:12.5px}.pt span{width:100%}
+  .ring .sk{position:relative;left:auto;top:auto;transform:none;height:auto;width:min(100%,38vh);width:min(100%,38svh);margin:0 auto;touch-action:manipulation}
+  .on .sk .pl{opacity:.4}
+  .tip{display:grid;place-content:center;height:84px;margin:14px 0 0;text-align:center;font-size:14px;color:var(--fg-2)}
+  .on .tip{visibility:hidden}
+  .ring .list{position:absolute;inset:auto 0 0;height:84px}
+  .pt,.pt.l{inset:0;width:100%;height:84px;padding:0 14px;flex-direction:row;text-align:left;border:1px solid var(--line);transform:none!important;opacity:0;pointer-events:none}
+  .ring.on .pt.hot{opacity:1;pointer-events:auto}.ring.on .pt:not(.hot){opacity:0}
+  .pt img{width:88px;height:66px}.pt::after{content:"";flex:none;width:8px;height:8px;margin-right:4px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
 }
 @media (prefers-reduced-motion:reduce){.pt,.ring path,.sk .pl{transition:none}}
-@media print{.ring svg,.ring .list,.seg-row{display:none}.ring.pre .pt{opacity:1}}
+@media print{.ring svg,.ring .list,#ps-c,.tip{display:none}.ring.pre .pt{opacity:1}}
